@@ -8,7 +8,7 @@ Enter lub Start rozpoczyna próbę. W/S to gaz i hamulec, A/D sterują. Działaj
 
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Wyciąg w route.js udostępniony na [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Jedno zapytanie do [API OSM](https://api.openstreetmap.org/api/0.6/map.json?bbox=21.742,54.023,21.762,54.033), bez kafelków. Ul. Stanisława Moniuszki w Giżycku, kierunek na południe, ok. 1431 m. Kolejne drogi to [721314092 v8](https://www.openstreetmap.org/way/721314092/history/8), [834604452 v6](https://www.openstreetmap.org/way/834604452/history/6) i [177595067 v21](https://www.openstreetmap.org/way/177595067/history/21).
 
-W menu głównym lub po ukończeniu próby wybierz trasę. Wybór przeładowuje stronę z identyfikatorem trasy w adresie, buduje nową scenę 3D i minimapę oraz wczytuje właściwy rekord. Na pauzie wybór jest zablokowany, aby nie porzucić rozpoczętej próby.
+W menu głównym lub po ukończeniu próby wybierz trasę. Wybór przeładowuje stronę z identyfikatorem trasy w adresie, buduje nową scenę 3D i minimapę oraz wczytuje właściwy rekord. Na pauzie wybór innej trasy wymaga potwierdzenia zakończenia rozpoczętej próby; anulowanie zachowuje bieżący przejazd.
 
 Dwie dodatkowe trasy to rzeczywiste odcinki dróg:
 - Gołdap — ul. Wojska Polskiego (DW 650), [way 47187675, v22](https://www.openstreetmap.org/way/47187675/history/22), kierunek południowy zachód; odwrócona kolejność węzłów z [API OSM](https://api.openstreetmap.org/api/0.6/map.json?bbox=22.294,54.294,22.313,54.314).

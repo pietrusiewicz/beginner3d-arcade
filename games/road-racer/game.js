@@ -56,7 +56,7 @@ const selector=$('#route-select')
 for(const item of routes){const option=document.createElement('option');option.value=item.id;option.textContent=item.city+' · '+item.name;selector.append(option)}
 selector.value=route.id
 selector.onchange=()=>{
- if(state==='pause'){selector.value=route.id;return}
+ if(state==='pause'&&!window.confirm('Zmiana trasy zakończy obecną próbę. Wybrać nową trasę?')){selector.value=route.id;return}
  const url=new URL(location.href);url.searchParams.set('route',selector.value);location.assign(url.href)
 }
 $('#route-city').textContent='Mazury · '+route.city
@@ -133,7 +133,7 @@ function steering(dt){
 }
 function menu(mode){
   state=mode;keys.clear();releaseMouse()
-  engine.setActive(mode==='drive');selector.disabled=mode==='pause'
+  engine.setActive(mode==='drive')
   $('#meter').hidden=!drivingMouse()
   $('#minimap').hidden=mode!=='drive'
   $('aside').hidden=mode==='drive'
