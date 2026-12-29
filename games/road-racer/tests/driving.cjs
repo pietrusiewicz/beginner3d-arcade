@@ -32,15 +32,19 @@ async function test(){
     await page.waitForFunction(()=>v>24)
     const pull=await sample()
     await page.keyboard.up('w')
-    await page.waitForTimeout(520)
+    const released=await page.evaluate(()=>({v,t}))
+    // Slow software WebGL can advance less than half a simulated second in
+    // 520 ms of wall time. Observe a fixed simulated interval in the real
+    // animation loop, long enough for the native throttle ramp to settle.
+    await page.waitForFunction(start=>t>=start+1.1,released.t,{timeout:15000})
     const coast=await sample()
     await page.keyboard.down('s')
-    await page.waitForFunction(()=>v===0)
+    await page.waitForFunction(()=>v===0&&gear===1)
     await page.keyboard.up('s')
     const stop=await sample()
     console.log({idle,pull,coast,stop})
     assert(idle.rms>.0005&&pull.rms>idle.rms&&coast.rms<pull.rms)
-    assert(coast.v<pull.v&&coast.load<.1&&stop.gear===1)
+    assert(coast.v<released.v&&coast.load<.1&&stop.gear===1)
     assert([idle,pull,coast,stop].every(a=>a.peak<1))
     await page.keyboard.press('Escape')
     await page.click('#reset')
