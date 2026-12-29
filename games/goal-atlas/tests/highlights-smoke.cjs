@@ -56,6 +56,7 @@ const server=http.createServer((req,res)=>{
   for(const scenario of ["cross","wing"]){
     await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=waiting]');
     assert.equal(Object.keys((await read()).results).length,0);
+    if(scenario==="cross")assert(await page.locator("#pk-pitch").evaluate(c=>{const d=c.getContext("2d").getImageData(0,0,c.width,Math.floor(c.height*.2)).data;for(let i=0;i<d.length;i+=4)if(d[i]===219&&d[i+1]===245&&d[i+2]===206)return false;return true;}),"pitch marking projected into sky");
     await page.screenshot({path:"screenshots/chance-"+scenario+"-"+device+".png"});
     await page.click("#pk-start-action");
     if(!mobile&&scenario==="cross"){await page.waitForSelector('#penalties[data-scenario=cross][data-match-phase=receive]');await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}
