@@ -50,3 +50,10 @@ Testy: `node tests/routes-audio.cjs screenshots` sprawdza trzy trasy, oddzielne 
 ## Arcade XP
 
 Wspólny pasek Arcade jest widoczny w menu, na pauzie i po mecie, nie podczas jazdy. Wynik XP jest obliczany z zapisanych rekordów, bez osobnego licznika prób ani modyfikacji zapisów Goal Atlas. Pierwsze zapisane ukończenie trasy daje 5 XP, osiągnięcie ustalonego celu kolejne 5 XP (Giżycko ≤50 s, Gołdap ≤42 s, Olecko ≤28 s); maksymalnie 30 XP z Road Racer. Wcześniejszy poprawny rekord również się liczy. Nie ma możliwości wielokrotnego naliczania nagrody za tę samą trasę przez ponawianie próby lub odświeżanie. Brak lub usunięcie lokalnych zapisów oznacza brak naliczonego XP.
+
+
+## Mapa wyboru trasy
+
+Przycisk „Mapa tras” w menu lub na pauzie otwiera okno wyboru i pokazuje punkty startowe trzech tras w rzeczywistym położeniu geograficznym (północ u góry). To schemat z węzłów OSM zapisanych w route.js, bez podkładu mapowego ani wprowadzonych zmyślonych dróg. Po kliknięciu punktu wyświetla się rzeczywisty przebieg odcinka z węzłów OSM, długość tej samej krzywej co w świecie gry i zapisany lokalnie rekord. Dopiero „Wybierz trasę” przełącza świat; na pauzie obowiązuje to samo potwierdzenie przerwania próby co w rozwijanej liście. Klawisze Tab, Enter i Escape działają w oknie; lista rozwijana pozostaje dostępna również wtedy, gdy przeglądarka nie obsługuje okien dialogowych. Brak zapytań sieciowych.
+
+Test: `node tests/route-picker.cjs screenshots`.
