@@ -26,7 +26,8 @@ async function test(){
     assert(await page.evaluate(()=>{
       const cluster=$('.speed-stack').getBoundingClientRect()
       return !$('#meter')&&cluster.right>innerWidth*.95&&cluster.bottom>innerHeight*.9
-        &&cluster.top>$('#minimap').getBoundingClientRect().bottom
+        &&cluster.left>$('#track').getBoundingClientRect().right
+        &&$('#minimap').getBoundingClientRect().right<$('#track').getBoundingClientRect().left
     }))
     await capture('mouse-race')
     const rightOffset=await page.evaluate(()=>x)

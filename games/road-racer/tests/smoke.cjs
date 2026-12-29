@@ -15,7 +15,22 @@ async function test(){
     await page.waitForFunction(()=>previous==='menu')
     await capture('menu')
     await page.keyboard.press('Enter')
+    await page.waitForFunction(()=>$('#countdown').textContent==='3')
     await page.keyboard.down('w')
+    await page.waitForFunction(()=>$('#countdown').textContent==='2')
+    assert(await page.evaluate(()=>!v&&!s&&!t&&countdown<=2))
+    await capture('countdown')
+    await page.keyboard.up('w')
+    await page.keyboard.press('Escape')
+    const frozen=await page.evaluate(()=>countdown)
+    await page.waitForTimeout(150)
+    assert.equal(await page.evaluate(()=>countdown),frozen)
+    await page.keyboard.press('Escape')
+    assert(await page.evaluate(left=>countdown<=left&&countdown>0,frozen))
+    await page.keyboard.down('w')
+    await page.waitForFunction(()=>$('#countdown').textContent==='1')
+    await page.waitForFunction(()=>$('#countdown').textContent==='START')
+    await capture('start')
     await page.waitForFunction(()=>v>4)
     await page.keyboard.down('d')
     await page.waitForFunction(()=>steer>.1&&x>.04)
@@ -27,6 +42,7 @@ async function test(){
     await page.keyboard.press('Escape')
     assert(await page.evaluate(()=>state==='pause'&&s>0))
     await page.keyboard.press('Escape')
+    assert(await page.evaluate(()=>countdown===0&&t>0))
     await page.keyboard.down('ArrowDown')
     await page.waitForFunction(()=>v===0)
     await page.keyboard.up('ArrowDown')
@@ -87,10 +103,12 @@ async function test(){
       const mobileHUD=await page.evaluate(()=>{
         const needle=$('.speed-stack').getBoundingClientRect()
         const map=$('#minimap').getBoundingClientRect()
+        const bar=$('#track').getBoundingClientRect()
         const touch=$('#touch').getBoundingClientRect()
         const buttons=[...$('#race-hud').querySelectorAll('button')].map(e=>e.getBoundingClientRect())
         return {within:needle.left>=0&&needle.right<=innerWidth&&needle.top>=0&&needle.bottom<touch.top,
-          separated:needle.top>map.bottom||needle.left>map.right,
+          separated:map.right<bar.left&&bar.right<needle.left&&map.bottom<touch.top
+            &&map.left<innerWidth*.05&&Math.abs(map.width-map.height)<1,
           right:needle.right>innerWidth*.95&&touch.top-needle.bottom<25,
           buttons:buttons.every(b=>b.right<=innerWidth&&b.bottom<needle.top)}
       })
@@ -110,6 +128,9 @@ async function test(){
     const cdp=await page.context().newCDPSession(page)
     const gasFinger={x:gas.x+12,y:gas.y+12,id:1}
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[gasFinger]})
+    await page.waitForFunction(()=>$('#countdown').textContent==='2')
+    assert(await page.evaluate(()=>!v&&!s&&!t&&keys.has('KeyW')))
+    await capture('mobile-countdown')
     await page.waitForFunction(()=>v>1)
     assert(await page.locator('#minimap').isVisible())
     const right=await page.locator('[data-key="KeyD"]').boundingBox()

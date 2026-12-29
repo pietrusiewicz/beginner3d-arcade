@@ -2,7 +2,7 @@
 
 Otwórz index.html w przeglądarce z WebGL. Gra działa z pliku i na statycznym serwerze bez kompilacji, CDN i usług sieciowych. Zachowaj układ games/road-racer/ i współdzielony plik assets/arcade-xp.js w katalogu repozytorium dla obsługi XP. Zachowaj atrybucję oraz plik licencji biblioteki.
 
-Enter lub Start rozpoczyna próbę. W/S to gaz i hamulec, A/D sterują. Działają też strzałki i przyciski dotykowe. Esc lub przycisk pauzy pozwala wznowić albo ponowić próbę. Czas biegnie od pierwszego ruszenia. Rekord jest osobny dla każdej trasy i lokalny, zależny od dostępności localStorage. Dotychczasowy rekord Giżycka pozostaje pod kluczem rr-01. To wirtualna próba na zamkniętym torze. Gra nie służy do nawigacji ani porównywania czasów na drodze publicznej.
+Enter lub Start rozpoczyna próbę. W/S to gaz i hamulec, A/D sterują. Działają też strzałki i przyciski dotykowe. Esc lub przycisk pauzy pozwala wznowić albo ponowić próbę. Odliczanie 3–2–1 blokuje ruch i stoper. Czas biegnie od sygnału START, także na postoju. Pauza zatrzymuje odliczanie, a wznowienie kontynuuje próbę. Rekord jest osobny dla każdej trasy i lokalny, zależny od dostępności localStorage. Dotychczasowy rekord Giżycka pozostaje pod kluczem rr-01. To wirtualna próba na zamkniętym torze. Gra nie służy do nawigacji ani porównywania czasów na drodze publicznej.
 
 ## Trasa i dane
 

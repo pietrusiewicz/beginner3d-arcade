@@ -225,8 +225,10 @@ function menu(mode){
   const goal={gizycko:50,goldap:42,olecko:28}[route.id]
   $('#xp-goal').textContent=(best?best<=goal?'Trasa: 10/10 XP':'Trasa: 5/10 XP':'Trasa: 0/10 XP')+' · cel czasu: '+clock(goal)
 }
+let countdown=0
 function start(){
-  if(state!=='pause'){s=v=x=angle=steer=t=0;gear=1;rpm=900;gas=brake=load=shiftTime=blip=0}
+  if(state!=='pause'){countdown=3;s=v=x=angle=steer=t=0;gear=1;rpm=900;gas=brake=load=shiftTime=blip=0}
+  $('#race-best').textContent='Rekord '+(best?clock(best):'—')
   last=performance.now();menu('drive');engine.unlock().then(syncSound)
 }
 $('#go').onclick=start
@@ -252,11 +254,18 @@ for(const el of document.querySelectorAll('[data-key]')){
 // Neutral steering relaxes relative heading without changing the chosen lane.
 // Longitudinal metric accounts for the longer/shorter arc of an offset line.
 function step(dt){
+  // Consume only the pre-start portion of this step. Pausing freezes both clocks.
+  if(countdown>0){
+    const wait=Math.min(dt,countdown)
+    countdown-=wait
+    dt-=wait
+    if(dt<=0)return
+  }
+  t+=dt
   const off=Math.abs(x)>3.85
   const accel=transmission(dt)
   v=T.MathUtils.clamp(v+(accel-(off?1.45*v:0))*dt,0,46)
   if(!v&&!s)return
-  t+=dt
   const input=steering(dt)
   const reversing=input*steer<0
   steer=approach(steer,input,reversing?21:input?12:18,dt)
@@ -309,6 +318,12 @@ function draw(){
   $('#rpm-needle').setAttribute('transform','rotate('+(-135+270*T.MathUtils.clamp(rpm,0,8000)/8000).toFixed(2)+' 60 54)')
   $('#tachometer').setAttribute('aria-valuenow',Math.round(rpm))
   $('#speed').textContent=Math.round(v*3.6)
+  const signal=countdown>0?String(Math.ceil(countdown)):t<.75?'START':''
+  const banner=$('#countdown')
+  if(banner.textContent!==signal){
+    banner.textContent=signal
+    banner.classList.toggle('go',signal==='START')
+  }
   $('#time').textContent=clock(t)
   $('progress').value=s/lengthM
   $('#distance').textContent=Math.abs(x)>3.85?'Pobocze':Math.ceil(lengthM-s)+' m do mety'
