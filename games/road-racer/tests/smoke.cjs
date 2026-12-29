@@ -72,6 +72,14 @@ async function test(){
     assert(result.mapVisible&&result.mapProgress>.2&&result.mapProgress<.4)
     assert(await page.locator('#minimap').isVisible())
     assert(await page.locator('#transmission').isVisible())
+    const noHUDOverlap=await page.evaluate(()=>{
+      const map=$('#minimap').getBoundingClientRect()
+      return ['#time','#pause','#sound-indicator'].every(sel=>{
+        const b=$(sel).getBoundingClientRect()
+        return b.bottom<=map.top||b.right<=map.left||b.left>=map.right
+      })
+    })
+    assert(noHUDOverlap)
     await capture('race')
     await page.setViewportSize({width:390,height:844})
     await page.waitForFunction(()=>camera.aspect<1)
