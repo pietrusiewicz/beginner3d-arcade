@@ -32,7 +32,7 @@
     state=next;hasCareer=true;
     if($("career-setup").open)$("career-setup").close();
     setupMode=null;
-    moveToDate();notice=message;showTab("player-profile",true);render();return true;
+    moveToDate();notice=message;showTab("hub",true);render();return true;
   }
   function fillSetupClubs(){
     const id=$("setup-league").value, select=$("career-club");
@@ -226,6 +226,7 @@
     else if(match)list.append(message("Scouting report", "Next fixture on "+dateText(match.day,{day:"numeric",month:"short"})+". Fictional schedule."));
     if(state.trainingDays.length)list.append(message("Training report",state.trainingDays.length+" session"+(state.trainingDays.length===1?"":"s")+" recorded. Open penalty practice separately to improve your controls."));
     if(!M.nextRound(state))list.append(message("End-of-season review","All league rounds resolved. "));
+    renderOverview();
   }
   function renderCompetitions(){
     const list=$("competition-list");list.replaceChildren();
@@ -242,15 +243,61 @@
     $("career-path").hidden=l.id!==M.DEFAULT;
     $("career-club-name").textContent=M.club(state.club).name;
   }
+  function recordList(target,entries){
+    target.replaceChildren();
+    for(const [label,value] of entries){const item=text("div","");item.append(text("dt",label),text("dd",String(value)));target.append(item);}
+  }
+  function renderOverview(){
+    const rows=M.standings(state), mine=rows.find(c=>c.id===state.club), rank=rows.indexOf(mine)+1;
+    const player=M.playerStats(state), match=M.nextMatch(state);
+    const date=match?dateText(match.day,{day:"numeric",month:"short"}):"Season complete";
+    const table=rank+" / "+rows.length+" clubs · "+mine.pts+" pts";
+    const record=mine.w+"W "+mine.d+"D "+mine.l+"L";
+    $("hub-player").textContent=state.player.name+" · #"+state.player.number;
+    $("hub-training").textContent=state.trainingDays.length+" sessions recorded";
+    $("hub-calendar").textContent=date;
+    $("hub-table").textContent=table;
+    $("season-calendar").textContent=date;
+    $("season-leagues").textContent=M.competitions.length+" competitions";
+    $("season-team").textContent=record;
+    $("season-table").textContent=table;
+    $("season-fixtures").textContent=mine.p+" / "+M.matchesPerClub(state)+" played";
+    $("season-player").textContent=player.appearances+" appearances · "+player.goals+" goals";
+    $("team-stats-title").textContent=M.club(state.club).name;
+    recordList($("team-record"),[["Played",mine.p],["Wins",mine.w],["Draws",mine.d],["Losses",mine.l],["Goals for",mine.gf],["Goals against",mine.ga],["Goal difference",mine.gf-mine.ga],["Points",mine.pts]]);
+    recordList($("player-stats-record"),[["Appearances",player.appearances],["Goals",player.goals],["Assists",player.assists],["Average rating",player.rating===null?"-":player.rating.toFixed(1)],["Training sessions",state.trainingDays.length]]);
+    const fixtureRows=$("fixture-rows");fixtureRows.replaceChildren();
+    for(const round of M.roundsFor(state)){
+      const m=round.matches.find(x=>x.home===state.club||x.away===state.club);
+      if(!m)continue;
+      const home=m.home===state.club, result=state.results[m.id], tr=document.createElement("tr");
+      if(match?.id===m.id)tr.classList.add("next-row");
+      const score=result?(home?result.homeGoals+"-"+result.awayGoals:result.awayGoals+"-"+result.homeGoals):"Upcoming";
+      for(const value of [dateText(round.day,{day:"numeric",month:"short"}),M.club(home?m.away:m.home).name,home?"Home":"Away",score])tr.append(text("td",value));
+      fixtureRows.append(tr);
+    }
+    $("fixture-count").textContent=mine.p+" / "+M.matchesPerClub(state);
+  }
   function render(){
     $("career-shell").hidden=!hasCareer;
     if(!hasCareer)return;
     renderCompetitions();renderHero();renderCalendar();renderTable();renderClub();
   }
   const tabs=[...document.querySelectorAll("[data-tab]")];
+  const seasonSections=["career-calendar","competitions","team-statistics","career-table","fixture-list","player-statistics"];
+  let activeSeasonDetail="career-calendar";
   function showTab(id,write=false){
-    if(!tabs.some(t=>t.dataset.tab===id))id="player-profile";
-    for(const t of tabs){const on=t.dataset.tab===id;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;$(t.dataset.tab).hidden=!on;}
+    let top="hub";
+    if(["my-player","player-profile","training-section"].includes(id))top="my-player";
+    else if(id==="season"||seasonSections.includes(id)){
+      top="season";
+      if(seasonSections.includes(id))activeSeasonDetail=id;
+    }else id="hub";
+    for(const t of tabs){
+      const on=t.dataset.tab===top;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;$(t.dataset.tab).hidden=!on;
+    }
+    for(const detail of seasonSections)$(detail).hidden=detail!==activeSeasonDetail;
+    for(const tile of document.querySelectorAll(".season-tiles [data-target]"))tile.setAttribute("aria-pressed",String(tile.dataset.target===activeSeasonDetail));
     if(write)history.replaceState(null,"","#"+id);
   }
   for(const [i,t] of tabs.entries()){
@@ -258,6 +305,12 @@
     t.onkeydown=e=>{
       let n;if(e.key==="ArrowRight")n=(i+1)%tabs.length;else if(e.key==="ArrowLeft")n=(i+tabs.length-1)%tabs.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=tabs.length-1;else return;
       e.preventDefault();setSurroundings(false);showTab(tabs[n].dataset.tab,true);tabs[n].focus();
+    };
+  }
+  for(const tile of document.querySelectorAll("[data-target]")){
+    tile.onclick=()=>{
+      setSurroundings(false);showTab(tile.dataset.target,true);
+      if(window.innerWidth<=780&&$(tile.dataset.target))requestAnimationFrame(()=>$(tile.dataset.target).scrollIntoView({block:"start"}));
     };
   }
   window.addEventListener("hashchange",()=>{setSurroundings(false);showTab(location.hash.slice(1));});
