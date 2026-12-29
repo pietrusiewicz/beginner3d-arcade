@@ -99,6 +99,7 @@ function penaltyView(canvas) {
     ctx.setTransform(ratio,0,0,ratio,0,0);
     mid=w/2; base=h*.456; unit=Math.min(w*.103,h*.087);
     near=Math.min(h*.155,w*.29);
+    if(layout.kind==="open"){cameraX=0;near=Math.min(near,w*.080);unit=Math.min(unit,near*.57);}
     camera=(11-cameraZ)*unit/(near-unit);
     eye=(h*.685-base)/(near-unit);
     horizon=base-eye*unit;
@@ -234,7 +235,7 @@ function penaltyView(canvas) {
     ring("#fffdf0",x,y,r,12);
     ring("#14243a",x,y,r*.4,5);
     for(let i=0;i<5;i++){
-      const angle=i*2*Math.PI/5+flight*14;
+      const angle=i*2*Math.PI/5+flight*14+(layout.kind==="open"?ballOrigin.x*5+ballOrigin.z*5:0);
       ring("#14243a",x+r*.78*Math.cos(angle),y+r*.78*Math.sin(angle),r*.21,5);
     }
   }

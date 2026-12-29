@@ -27,10 +27,13 @@ const server=http.createServer((req,res)=>{
   const initial=await page.locator("#pk-score").innerText(), first=await page.locator("#pk-pitch").evaluate(c=>c.toDataURL());
   await page.waitForFunction(old=>document.querySelector("#pk-score").textContent!==old,initial);
   const second=await page.locator("#pk-pitch").evaluate(c=>c.toDataURL());assert.notEqual(first,second);
+  await page.click("#pk-pause");const stopped=await page.textContent("#pk-score");await page.waitForTimeout(300);assert.equal(await page.textContent("#pk-score"),stopped);await page.selectOption("#pk-speed","2");await page.click("#pk-pause");
+  if(!mobile){await page.waitForFunction(()=>!document.querySelector("#pk-request").disabled);await page.click("#pk-request");assert.equal(await page.textContent("#pk-request"),"Pass requested");}
   await page.screenshot({path:"screenshots/match-overview-"+device+".png"});
   await page.waitForSelector("#penalties[data-match-phase=receive]");
   await page.screenshot({path:"screenshots/receiving-"+device+".png"});
   await page.waitForSelector("#penalties[data-match-phase=ready][data-chance-kind=open]");
+  if(!mobile)assert(parseInt(await page.textContent("#pk-score"))<65);
   assert(await page.locator("#pk-pass").isVisible());assert.match(await page.locator("#pk-match-label").innerText(),/Open-play/i);
   await page.waitForFunction(()=>document.querySelector("#penalties").dataset.ballZ);
   const before=Number(await page.getAttribute("#penalties","data-ball-z"));
@@ -58,6 +61,8 @@ const server=http.createServer((req,res)=>{
   await page.reload();assert.deepEqual(await read(),saved);
   await page.screenshot({path:"screenshots/career-result-"+device+".png",fullPage:true});
   if(!mobile){
+    // Let a closing defender actually win the ball, then quit without credit.
+    await page.click("#advance-fixture");await page.click("#play-highlight");await page.selectOption("#pk-speed","4");await page.waitForSelector("#penalties[data-chance-kind=open][data-match-phase=ready]");await page.waitForFunction(()=>document.querySelector("#pk-feedback").textContent==="Tackled",{timeout:12000});await page.screenshot({path:"screenshots/dribble-tackled.png"});await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);assert.equal(Object.keys((await read()).results).length,2);
     // Use the canonical simulation model for test setup, then exercise the actual rare penalty screen.
     await page.evaluate(()=>{const C=CareerModel;let s=C.restore(JSON.parse(localStorage.getItem("virsliga-career-v1")));while(C.nextRound(s)){s=C.advance(s,C.nextRound(s).day);if(C.highlight(s)?.kind==="penalty")break;s=C.simulate(s);}localStorage.setItem("virsliga-career-v1",JSON.stringify(s));});
     await page.reload();await page.click("#play-highlight");await page.waitForSelector("#penalties[data-chance-kind=penalty][data-match-phase=ready]");assert(await page.locator("#pk-pass").isHidden());

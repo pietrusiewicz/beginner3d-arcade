@@ -10,14 +10,25 @@
   let mouseMode=!touch.matches;
   const C=window.CareerModel, careerToken=new URLSearchParams(location.search).get("highlight"), KEY="virsliga-career-v1";
   let activeCareer=null, careerMinute=0, careerOutcome=null, visualTimeline=null;
-  let layout=M.layoutFor(null),passMode=false,heading=0,opponent=null,ballOrigin=layout.origin,defenderPosition=null;
+  let layout=M.layoutFor(null),passMode=false,heading=0,opponent=null,ballOrigin=layout.origin,defenderPosition=null,pressureStart=0;
   const introSeconds=10,outroSeconds=5;
+  let overviewMinute=0,matchSpeed=1,matchPaused=false,called=false;
+  const simControls=get("simulation"), speed=get("speed"), pause=get("pause"), request=get("request");
+  speed.onchange=()=>{matchSpeed=Number(speed.value);};
+  pause.onclick=()=>{matchPaused=!matchPaused;pause.textContent=matchPaused?"Resume":"Pause";};
+  request.onclick=()=>{
+    if(request.disabled||!activeCareer||phase!=="intro")return;
+    const minute=Math.max(Math.floor(overviewMinute)+1,1);
+    activeCareer.match={...activeCareer.match,minute:Math.min(activeCareer.match.minute,minute)};
+    called=true;request.disabled=true;request.textContent="Pass requested";
+  };
   function readCareer(){try{return C.restore(JSON.parse(localStorage.getItem(KEY)));}catch{return C.fresh();}}
   function persistCareer(state){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch{return false;}}
   function careerControls(show){
     document.getElementById("pk-controls").style.visibility=show?"":"hidden";
-    screen.querySelector(".pk-bottom").style.visibility=show?"":"hidden";
+    screen.querySelector(".pk-bottom").style.visibility=show?"":"hidden";simulationVisibility(!show);
   }
+  function simulationVisibility(show){if(simControls)simControls.hidden=!show;}
   function matchClock(minute){
     careerMinute=minute;
     const c=activeCareer, score=C.scoreAt(c.state,c.match,minute,careerOutcome);
@@ -42,7 +53,7 @@
     get("leave").textContent="Quit match";get("back").textContent="Save result & return";
     get("again").hidden=true;
     showScreen("penalties");screen.classList.add("active");view.resize(layout);match.reset();
-    ready();phase="intro";start=last=seconds();careerControls(false);
+    ready();phase="intro";overviewMinute=0;start=last=seconds();careerControls(false);
     get("feedback").textContent="Kick-off";matchClock(0);tick();
   }
   function setMode(useMouse){
@@ -92,7 +103,7 @@
     shot=null;
     plan={side:0};
     target=M.aim(0,1.25);
-    if(!preserve){ballOrigin={...layout.origin};defenderPosition=M.defenderAt(layout,seconds());} passMode=false;heading=Math.atan2(-ballOrigin.x,11-ballOrigin.z);
+    if(!preserve){ballOrigin={...layout.origin};defenderPosition=M.defenderAt(layout,seconds());pressureStart=seconds()+1.3;} passMode=false;heading=Math.atan2(-ballOrigin.x,11-ballOrigin.z);
     get("movement").hidden=layout.kind!=="open"||!touch.matches;get("pass").hidden=layout.kind!=="open";get("pass").disabled=false;get("pass").textContent="Shoot / Pass";get("pass").setAttribute("aria-pressed","false");
     approach={x:0,z:0};walk=walkBlend=0;
     input=aimPointer=null;
@@ -156,6 +167,8 @@
   }
   function renderOverview(minute){
     const c=activeCareer, data=MatchOverview.sample(visualTimeline,minute);
+    request.disabled=called||phase!=="intro"||layout.kind!=="open"||minute<10||minute>=c.match.minute-1||data.goal!==null||data.team!==(c.state.club===c.match.home?"home":"away");
+    request.hidden=phase!=="intro"||layout.kind!=="open";
     screen.dataset.matchPhase=phase;
     screen.classList.add("overview");
     const teams={home:C.club(c.match.home),away:C.club(c.match.away)};
@@ -167,16 +180,18 @@
     last=now;
     let elapsed=now-start;
     if(activeCareer && phase==="intro"){
-      matchClock(Math.min(activeCareer.match.minute,Math.floor(elapsed/introSeconds*activeCareer.match.minute)));
-      if(careerMinute===activeCareer.match.minute){
+      if(!matchPaused)overviewMinute=Math.min(activeCareer.match.minute,overviewMinute+delta*65/introSeconds*matchSpeed);
+      matchClock(Math.floor(overviewMinute));
+      if(careerMinute===activeCareer.match.minute){simulationVisibility(false);
         if(layout.kind==="open"){phase="receive";start=now;elapsed=0;get("feedback").textContent="Receiving pass";}
         else{ready();elapsed=0;}
       }
     }else if(activeCareer && phase==="receive"){
       if(elapsed>=.85){ready();elapsed=0;}
     }else if(activeCareer && phase==="outro"){
-      matchClock(Math.min(90,activeCareer.match.minute+Math.floor(elapsed/outroSeconds*(90-activeCareer.match.minute))));
-      if(careerMinute===90){phase="final";get("feedback").textContent="";const final=C.scoreAt(activeCareer.state,activeCareer.match,90,careerOutcome);get("total").textContent=final.homeGoals+" - "+final.awayGoals+" · "+careerOutcome;renderOverview(90);get("final").hidden=false;get("back").focus();return;}
+      if(!matchPaused)overviewMinute=Math.min(90,overviewMinute+delta*(90-activeCareer.match.minute)/outroSeconds*matchSpeed);
+      matchClock(Math.floor(overviewMinute));
+      if(careerMinute===90){phase="final";simulationVisibility(false);get("feedback").textContent="";const final=C.scoreAt(activeCareer.state,activeCareer.match,90,careerOutcome);get("total").textContent=final.homeGoals+" - "+final.awayGoals+" · "+careerOutcome;renderOverview(90);get("final").hidden=false;get("back").focus();return;}
     }
     if(canAim()&&!passMode){
       const dir=M.aimDirection(keys);
@@ -185,7 +200,7 @@
     if(phase==="ready"){
       const move=M.moveDirection(keys), previous=approach;
       if(layout.kind==="open"){
-        const next=M.dribbleStep(layout,ballOrigin,defenderPosition,move,delta);
+        const next=M.dribbleStep(layout,ballOrigin,defenderPosition,move,delta,now>=pressureStart);
         ballOrigin=next.ball;defenderPosition=next.defender;
         if(next.tackled){shot={result:"Tackled",duration:0,defender:defenderPosition,from:ballOrigin,x:ballOrigin.x,y:.11,toZ:ballOrigin.z};careerOutcome="Tackled";phase="result";start=now;elapsed=0;get("feedback").textContent="Tackled";get("guide").textContent="Possession lost";}
         approach={x:0,z:0};
@@ -215,7 +230,7 @@
       get("guide").textContent=activeCareer?"Chance complete":"Attempt "+match.attempts.length+" of 5";
     }
     if(phase==="result" && elapsed>=shot.duration+1.24){
-      if(activeCareer){phase="outro";start=now;careerControls(false);visualTimeline=MatchOverview.timeline(minute=>C.scoreAt(activeCareer.state,activeCareer.match,minute,careerOutcome));get("feedback").textContent="Finishing match…";}
+      if(activeCareer){phase="outro";overviewMinute=careerMinute;start=now;careerControls(false);visualTimeline=MatchOverview.timeline(minute=>C.scoreAt(activeCareer.state,activeCareer.match,minute,careerOutcome));get("feedback").textContent="Finishing match…";}
       else if(match.finished){
         phase="final";
         get("feedback").textContent="";
@@ -231,8 +246,7 @@
     get("fill").style.background=strength>.85?"#ff7651":strength>.78?"#ffd465":"#a1ee6a";
     get("percent").textContent=Math.round(strength*100)+"%";
     if(activeCareer&&["intro","outro"].includes(phase)){
-      const minute=phase==="intro"?Math.min(activeCareer.match.minute,elapsed/introSeconds*activeCareer.match.minute):
-        Math.min(90,activeCareer.match.minute+elapsed/outroSeconds*(90-activeCareer.match.minute));
+      const minute=overviewMinute;
       renderOverview(minute);
     }else{
       screen.classList.remove("overview");screen.dataset.matchPhase=phase;
@@ -261,10 +275,10 @@
       if(!e.repeat) phase==="charge" ? cancelInput() : exit();
       return;
     }
-    if(phase==="final") return;
+    if(phase==="final"||phase==="intro"||phase==="outro"||phase==="receive") return;
     if(e.code==="KeyE"&&!e.repeat){selectPass(!passMode);return;}
     if(e.code==="KeyP"&&!e.repeat){selectStyle(shotStyle==="panenka"?"normal":"panenka");return;}
-    if(e.code==="Space" && [mouse,buttons,get("leave"),get("style"),get("pass")].includes(e.target)) return;
+    if(e.code==="Space" && ([mouse,buttons,get("leave"),get("style"),get("pass"),pause,request,speed].includes(e.target))) return;
     if(e.code==="Space"){
       e.preventDefault();
       if(!e.repeat) press("space");
