@@ -46,6 +46,16 @@ async function test(){
       start();drive(395);draw()
       report.carLaneError=car.position.distanceTo(frame(s).at(x))
       report.cameraX=car.position.clone().project(camera).x
+      report.tach={
+        rpm,gear,v,
+        needle:$('#rpm-needle').transform.baseVal.getItem(0).angle,
+        aria:Number($('#tachometer').getAttribute('aria-valuenow')),
+        gearText:Number($('#gear').textContent),
+        speedText:Number($('#speed').textContent),
+        wheels:tires.length,
+        wheelSpin:tires.every(w=>Math.abs(w.rotation.x+s/.36)<1e-8),
+        rearLamps:lamps.length
+      }
       report.mapVisible=!$('#minimap').hidden
       report.mapProgress=parseFloat($('#mini-progress').getAttribute('stroke-dasharray'))
       return report
@@ -55,12 +65,25 @@ async function test(){
     assert.equal(result.best,result.t)
     assert(result.maxOffset<1e-8&&result.maxAngle<1e-8)
     assert(result.carLaneError<1e-8&&Math.abs(result.cameraX)<.25)
+    const d=result.tach
+    assert(Math.abs(d.needle-(-135+270*d.rpm/8000))<.02)
+    assert(Math.abs(d.aria-d.rpm)<1&&d.gearText===d.gear&&d.speedText===Math.round(d.v*3.6))
+    assert.equal(d.wheels,4);assert(d.wheelSpin);assert.equal(d.rearLamps,2)
     assert(result.mapVisible&&result.mapProgress>.2&&result.mapProgress<.4)
     assert(await page.locator('#minimap').isVisible())
     assert(await page.locator('#transmission').isVisible())
     await capture('race')
     await page.setViewportSize({width:390,height:844})
     await page.waitForFunction(()=>camera.aspect<1)
+    const mobileHUD=await page.evaluate(()=>{
+      const needle=$('#tachometer').getBoundingClientRect()
+      const map=$('#minimap').getBoundingClientRect()
+      const touch=$('#touch').getBoundingClientRect()
+      const buttons=[...$('#race-hud').querySelectorAll('button')].map(e=>e.getBoundingClientRect())
+      return {within:needle.left>=0&&needle.right<=innerWidth&&needle.top>=0&&needle.bottom<touch.top,
+        separated:needle.right<map.left, buttons:buttons.every(b=>b.right<=innerWidth)}
+    })
+    assert(mobileHUD.within&&mobileHUD.separated&&mobileHUD.buttons)
     await capture('mobile')
     await page.reload()
     assert.equal(await page.evaluate(()=>best),result.best)
