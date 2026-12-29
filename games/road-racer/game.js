@@ -37,14 +37,57 @@ const $=s=>document.querySelector(s), keys=new Set()
 let state='menu',s=0,v=0,x=0,angle=0,steer=0,t=0,best=0
 try{best=Number(localStorage.getItem('rr-01'))||0}catch{}
 function clock(n){return Math.floor(Math.round(n*100)/6000)+':'+((Math.round(n*100)%6000)/100).toFixed(2).padStart(5,'0')}
+const canvas=renderer.domElement
+let mouseMode=false, lastX=null, wheel=0, pedals=0, idle=0
+function releaseMouse(){
+  lastX=null;wheel=pedals=idle=0
+}
+function chooseMouse(enabled){
+  mouseMode=enabled
+  $('#mouse').setAttribute('aria-pressed',String(enabled))
+  $('#keyboard').setAttribute('aria-pressed',String(!enabled))
+  menu(state)
+}
+$('#mouse').onclick=()=>chooseMouse(true)
+$('#keyboard').onclick=()=>chooseMouse(false)
+const drivingMouse=()=>mouseMode&&state==='drive'
+canvas.addEventListener('pointermove',e=>{
+  if(!drivingMouse()||e.pointerType!=='mouse')return
+  // Anchor on the first sample, even when the start button was near an edge.
+  if(lastX!==null&&lastX!==e.clientX){
+    const range=T.MathUtils.clamp(canvas.clientWidth*.14,65,190)
+    wheel=T.MathUtils.clamp(wheel+(e.clientX-lastX)/range,-1,1)
+    idle=0
+  }
+  lastX=e.clientX
+})
+canvas.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')releaseMouse()})
+canvas.addEventListener('pointercancel',releaseMouse)
+addEventListener('resize',releaseMouse)
+canvas.addEventListener('mousedown',e=>{
+  if(!drivingMouse()||![0,2].includes(e.button))return
+  if(lastX===null)lastX=e.clientX
+  pedals|=e.button===0?1:2
+})
+addEventListener('mouseup',e=>{pedals&=e.buttons})
+canvas.addEventListener('contextmenu',e=>{if(drivingMouse()||pedals)e.preventDefault()})
+const braking=()=>keys.has('KeyS')||(pedals&2)
+function steering(dt){
+  idle+=dt
+  if(idle>.16)wheel*=Math.exp(-5*dt)
+  if(keys.has('KeyD')||keys.has('KeyA'))return Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+  return Math.sign(wheel)*Math.max(0,(Math.abs(wheel)-.08)/.92)
+}
 function menu(mode){
-  state=mode;keys.clear()
+  state=mode;keys.clear();releaseMouse()
+  $('#meter').hidden=!drivingMouse()
   $('aside').hidden=mode==='drive'
   $('header').hidden=$('#touch').hidden=mode!=='drive'
   $('#reset').hidden=mode!=='pause'
   $('#go').textContent=mode==='pause'?'Wznów ▶':mode==='finish'?'Jeszcze raz ▶':'Start ▶'
   $('p').innerHTML=(mode==='finish'?'<b>Meta · '+clock(t)+'</b>':mode==='pause'?'Pauza · '+clock(t):'Stanisława Moniuszki · '+(lengthM/1000).toFixed(2).replace('.',',')+' km')+
-    '<br>W / S &nbsp; gaz i hamulec &nbsp; · &nbsp; A / D &nbsp; skręt<br>Strzałki lub dotyk &nbsp; · &nbsp; Esc &nbsp; pauza'
+    (mouseMode?'<br>Ruszaj myszą w lewo lub prawo. Zatrzymaj, by wyprostować.<br>Gaz · LPM lub W &nbsp; Hamulec · PPM lub S &nbsp; Esc · pauza':
+    '<br>W / S &nbsp; gaz i hamulec &nbsp; · &nbsp; A / D &nbsp; skręt<br>Strzałki lub dotyk &nbsp; · &nbsp; Esc &nbsp; pauza')
   $('#record').textContent=best?'Rekord lokalny · '+clock(best):'Przejedź od bramki do bramki'
 }
 function start(){
@@ -60,7 +103,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'){
     if(state==='drive')menu('pause')
     else if(state==='pause')start()
-  }else if(e.code==='Enter'&&state!=='drive'){e.preventDefault();start()}
+  }else if(e.code==='Enter'&&state!=='drive'&&!e.target.closest?.('nav')){e.preventDefault();start()}
   else if(state==='drive')keys.add(codes[e.code]||e.code)
 })
 addEventListener('keyup',e=>keys.delete(codes[e.code]||e.code))
@@ -72,11 +115,11 @@ for(const el of document.querySelectorAll('[data-key]')){
 // Heading relative to the centreline. A soft return to parallel helps on touch.
 function step(dt){
   const off=Math.abs(x)>3.85
-  const accel=keys.has('KeyS')?-18:keys.has('KeyW')?9:-1.6
+  const accel=braking()?-18:(keys.has('KeyW')||(pedals&1))?9:-1.6
   v=T.MathUtils.clamp(v+(accel-.004*v*v-(off?1.45*v:0))*dt,0,46)
   if(!v&&!s)return
   t+=dt
-  steer+=((Number(keys.has('KeyD'))-Number(keys.has('KeyA')))-steer)*Math.min(1,10*dt)
+  steer+=(steering(dt)-steer)*Math.min(1,10*dt)
   const ds=v*Math.cos(angle)*dt
   const turn=frame(s).yaw-frame(s+ds).yaw
   angle=T.MathUtils.clamp(angle+(steer*Math.min(1.3,v*.13)-angle*3.1)*dt-Math.sin(turn)*.8,-.65,.65)
@@ -94,7 +137,8 @@ function draw(){
   car.position.copy(at(x))
   car.rotation.set(0,yaw-angle,-steer*v*.001,'YXZ')
   for(const wheel of tires)wheel.rotation.x=-s/.375
-  for(const lamp of lamps)lamp.material.emissive.setHex(keys.has('KeyS')?0xff4924:0x9a0800)
+  for(const lamp of lamps)lamp.material.emissive.setHex(braking()?0xff4924:0x9a0800)
+  if(drivingMouse())$('#meter i').style.left=(50+steer*48)+'%'
   const intro=state==='menu'
   camera.position.copy(at(intro?-3.8:x*.85,intro?2.45:3.38)).addScaledVector(f,intro?-7.25:-7.9)
   camera.lookAt(intro?at(-2.2,1.08):frame(s+9).at(x*.65,.75))
