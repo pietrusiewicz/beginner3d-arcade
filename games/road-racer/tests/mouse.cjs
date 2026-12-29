@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 
 async function test(){
-  const browser=await chromium.launch({...(process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
   try{
     const page=await browser.newPage({viewport:{width:1280,height:720}})
     const errors=[]

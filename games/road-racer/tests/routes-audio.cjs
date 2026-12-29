@@ -1,0 +1,104 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+async function test(){
+ const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:720}})
+  const errors=[];const requests=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',r=>requests.push(r.url()))
+  const url=pathToFileURL(__dirname+'/../index.html').href
+  await page.goto(url)
+  await page.waitForFunction(()=>previous==='menu')
+  await page.evaluate(()=>localStorage.setItem('rr-01','101.25'))
+  await page.reload()
+  assert.equal(await page.evaluate(()=>best),101.25)
+  let reports=[]
+  for(const id of ['gizycko','goldap','olecko']){
+   if(id!=='gizycko'){
+    await page.selectOption('#route-select',id)
+    await page.waitForFunction(id=>route.id===id&&previous==='menu',id)
+   }
+   if(process.argv[2])await page.screenshot({path:process.argv[2]+'/menu-'+id+'.png'})
+   assert.equal(await page.evaluate(()=>route.id),id)
+   assert.equal(await page.locator('#route-select').inputValue(),id)
+   if(id!=='gizycko')assert.equal(await page.evaluate(()=>best),0)
+   assert.equal(await page.evaluate(()=>engine.context),null)
+   await page.click('#go')
+   await page.waitForFunction(()=>engine.context&&engine.context.state==='running')
+   await page.keyboard.down('w')
+   await page.waitForFunction(()=>v>3)
+   const startAudio=await page.evaluate(()=>{
+    const analyser=engine.context.createAnalyser();analyser.fftSize=2048
+    engine.master.connect(analyser);window.testAnalyser=analyser
+    return {gain:engine.master.gain.value,firing:engine.osc.frequency.value}
+   })
+   assert(startAudio.gain>0&&startAudio.firing>30)
+   await page.waitForTimeout(100)
+   const rms=await page.evaluate(()=>{const a=new Float32Array(testAnalyser.fftSize);testAnalyser.getFloatTimeDomainData(a);return Math.sqrt(a.reduce((sum,v)=>sum+v*v,0)/a.length)})
+   assert(rms>.001)
+   await page.keyboard.up('w')
+   await page.keyboard.press('Escape')
+   assert(await page.evaluate(()=>!engine.active&&state==='pause'))
+   await page.waitForTimeout(170)
+   assert(await page.evaluate(()=>engine.master.gain.value<.005))
+   await page.click('#sound-mute')
+   await page.click('#go')
+   await page.waitForTimeout(120)
+   assert(await page.evaluate(()=>engine.muted&&engine.master.gain.value<.005))
+   await page.click('#sound-indicator')
+   await page.waitForTimeout(120)
+   assert(await page.evaluate(()=>!engine.muted&&engine.master.gain.value>.03))
+   const result=await page.evaluate(()=>{
+    const report={id:route.id,lengthM,map:mapPath,ways:route.ways,maxDrift:0,gears:[],shiftDrop:false}
+    keys.add('KeyW');x=1.1
+    let prior=gear,priorRpm=rpm
+    for(let i=0;i<18000&&state==='drive';i++){
+     step(.01)
+     report.maxDrift=Math.max(report.maxDrift,Math.abs(x-1.1))
+     if(gear!==prior){report.gears.push(gear);prior=gear;if(rpm<priorRpm)report.shiftDrop=true}
+     priorRpm=rpm
+     if(i===200){draw();report.mapProgress=parseFloat($('#mini-progress').getAttribute('stroke-dasharray'))}
+    }
+    return {...report,state,s,best,t,active:engine.active,key:route.recordKey}
+   })
+   assert.equal(result.state,'finish');assert.equal(result.s,result.lengthM)
+   assert.equal(result.active,false);assert.equal(result.best,result.t)
+   assert(result.maxDrift<1e-8&&result.mapProgress>0)
+   assert(result.gears.length>=2&&result.shiftDrop)
+   reports.push(result)
+   assert.equal(await page.evaluate(()=>Number(localStorage.getItem(route.recordKey))),result.best)
+   await page.click('#go');await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
+   if(process.argv[2])await page.screenshot({path:process.argv[2]+'/race-'+id+'.png'})
+   await page.keyboard.press('Escape');await page.click('#reset')
+   await page.evaluate(()=>menu('finish'))
+  }
+  assert.equal(new Set(reports.map(r=>r.map)).size,3)
+  assert.equal(new Set(reports.map(r=>r.key)).size,3)
+  const expected=reports[0].best
+  await page.selectOption('#route-select','gizycko')
+  await page.waitForFunction(()=>route.id==='gizycko'&&previous==='menu')
+  assert.equal(await page.evaluate(()=>best),expected)
+  await page.locator('#sound-volume').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.reload()
+  assert.equal(await page.locator('#sound-volume').inputValue(),'24')
+  await page.setViewportSize({width:390,height:844})
+  if(process.argv[2])await page.screenshot({path:process.argv[2]+'/mobile-menu-routes.png'})
+  assert(await page.locator('#go').isVisible())
+  assert(await page.locator('#route-select').isVisible())
+  await page.click('#go')
+  if(process.argv[2])await page.screenshot({path:process.argv[2]+'/mobile-racer-audio.png'})
+  assert(await page.locator('#sound-indicator').isVisible())
+  assert.deepEqual(errors,[])
+  assert(requests.every(u=>u.startsWith('file:')||u.startsWith('data:')))
+  const fallback=await browser.newPage()
+  await fallback.addInitScript(()=>{Object.defineProperty(window,'AudioContext',{value:undefined});Object.defineProperty(window,'webkitAudioContext',{value:undefined})})
+  await fallback.goto(url)
+  await fallback.click('#go');await fallback.keyboard.down('w')
+  await fallback.waitForFunction(()=>v>2)
+  assert(await fallback.evaluate(()=>!engine.available&&state==='drive'))
+  console.log(reports.map(({id,lengthM,ways,best,gears,maxDrift})=>({id,lengthM,ways,best,gears,maxDrift})))
+  console.log('Routes, independent records, real audio signal, mute, pause, volume, fallback and offline OK')
+ }finally{await browser.close()}
+}
+test()

@@ -22,10 +22,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --check game.js && node --check world.js
+      - run: node --check game.js && node --check world.js && node --check route.js && node --check engine-audio.js
       - run: npm install --no-save --package-lock=false playwright@1.62.0
       - run: npx playwright install --with-deps chromium
-      - run: mkdir -p screenshots && node tests/smoke.cjs screenshots && node tests/mouse.cjs screenshots
+      - run: mkdir -p screenshots && node tests/smoke.cjs screenshots && node tests/mouse.cjs screenshots && node tests/routes-audio.cjs screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
