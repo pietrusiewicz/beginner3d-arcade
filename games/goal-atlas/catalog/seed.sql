@@ -71,7 +71,7 @@ INSERT INTO club VALUES ('pl-slask', 'Śląsk Wrocław', 'Wrocław', 'ŚLĄ', '#
 INSERT INTO membership VALUES ('pl-ekstraklasa-2026', 'pl-slask', 17);
 
 -- Warmińsko-mazurskie rozgrywki 2026/27: WMZPN membership snapshot.
--- A2/B2–B4 use verified directory listings, possibly incomplete; no inferred teams.
+-- A2/B2–B4 confirmed against official PZPN 2026/27 tables (29 Dec 2026).
 -- Team metadata, dates and fixtures are game approximations, not official results.
 INSERT INTO competition VALUES ('pl-wm-iv-2026', 3, 'IV liga warmińsko-mazurska', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-01', '2027-06-30', 7, 2, 15, 105, 'https://wmzpn.pl/?display=table&leagueN=c164ca31-22e4-43fc-9e30-4f3bcc2b7d72&page_id=1625&play=2820e642-1475-40f8-9489-13c742fbc63a&season=3c77d143-8010-4073-9842-d6b63365ffce', 'WMZPN — league membership (2026/27)');
 INSERT INTO club VALUES ('pl-wm-pisa-eco-ter-barczewo', 'Pisa Eco-Ter Barczewo', 'Barczewo', 'BAR', '#79c58e', NULL, NULL);
@@ -201,7 +201,7 @@ INSERT INTO club VALUES ('pl-wm-wilczek-wilkowo', 'Wilczek Wilkowo', 'Wilkowo', 
 INSERT INTO membership VALUES ('pl-wm-a-1-2026', 'pl-wm-wilczek-wilkowo', 12);
 INSERT INTO club VALUES ('pl-wm-zagiel-piecki', 'Żagiel Piecki', 'Piecki', 'PIE', '#bb85c5', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-a-1-2026', 'pl-wm-zagiel-piecki', 13);
-INSERT INTO competition VALUES ('pl-wm-a-2-2026', 7, 'Warmińsko-mazurska klasa A, grupa 2', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 13, 112, 'https://wmzpn.pl/?page_id=41602', 'WMZPN — directory snapshot (verified listed teams; may be incomplete)');
+INSERT INTO competition VALUES ('pl-wm-a-2-2026', 7, 'Warmińsko-mazurska klasa A, grupa 2', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 13, 112, 'https://www.laczynaspilka.pl/rozgrywki?season=3c77d143-8010-4073-9842-d6b63365ffce&leagueGroup=e978c8e5-d903-4a89-b6b5-8d5da6c567ee&leagueId=337bb869-0b42-484f-8eca-0c8842a13ec9&subLeague=63d04023-727a-4c0c-a8c6-4154fe1104b7&enumType=ZpnAndLeagueAndPlay&group=a18e856f-d73b-4ff8-b44f-77ae417c83c9&voivodeship=6fc32a12-577f-4d36-ab65-12b2aef365f8&isAdvanceMode=false&genderType=Male', 'PZPN — confirmed league membership (2026/27)');
 INSERT INTO club VALUES ('pl-wm-szelag-kormoran-zwierzewo', 'Szeląg Kormoran Zwierzewo', 'Zwierzewo', 'ZWI', '#bb85c5', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-a-2-2026', 'pl-wm-szelag-kormoran-zwierzewo', 0);
 INSERT INTO club VALUES ('pl-wm-agat-jeglownik', 'Agat Jegłownik', 'Jegłownik', 'JEG', '#a0c8b7', NULL, NULL);
@@ -257,7 +257,7 @@ INSERT INTO club VALUES ('pl-wm-warmia-olsztyn', 'Warmia Olsztyn', 'Olsztyn', 'O
 INSERT INTO membership VALUES ('pl-wm-a-3-2026', 'pl-wm-warmia-olsztyn', 12);
 INSERT INTO club VALUES ('pl-wm-vel-dabrowno', 'Vel Dąbrówno', 'Dąbrówno', 'DAB', '#79c58e', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-a-3-2026', 'pl-wm-vel-dabrowno', 13);
-INSERT INTO competition VALUES ('pl-wm-a-4-2026', 9, 'Warmińsko-mazurska klasa A, grupa 4', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 13, 112, 'https://wmzpn.pl/?page_id=41602', 'WMZPN — club directory (2026/27)');
+INSERT INTO competition VALUES ('pl-wm-a-4-2026', 9, 'Warmińsko-mazurska klasa A, grupa 4', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 13, 112, 'https://wmzpn.pl/?display=table&leagueN=63d04023-727a-4c0c-a8c6-4154fe1104b7&page_id=1625&play=711ae517-02ca-4e5a-90a3-f0cbc75e7986&season=3c77d143-8010-4073-9842-d6b63365ffce', 'WMZPN — league membership (2026/27)');
 INSERT INTO club VALUES ('pl-wm-iskra-narzym', 'Iskra Narzym', 'Narzym', 'NAR', '#79c58e', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-a-4-2026', 'pl-wm-iskra-narzym', 0);
 INSERT INTO club VALUES ('pl-wm-czarni-rudzienice', 'Czarni Rudzienice', 'Rudzienice', 'RUD', '#e09d77', NULL, NULL);
@@ -309,7 +309,7 @@ INSERT INTO club VALUES ('pl-wm-pogon-ii-ryn', 'Pogoń II Ryn', 'Ryn', 'RYN2', '
 INSERT INTO membership VALUES ('pl-wm-b-1-2026', 'pl-wm-pogon-ii-ryn', 9);
 INSERT INTO club VALUES ('pl-wm-start-kozlowo', 'Start Kozłowo', 'Kozłowo', 'KOZ', '#a0c8b7', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-1-2026', 'pl-wm-start-kozlowo', 10);
-INSERT INTO competition VALUES ('pl-wm-b-2-2026', 11, 'Warmińsko-mazurska klasa B, grupa 2', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://wmzpn.pl/?page_id=41602', 'WMZPN — directory snapshot (verified listed teams; may be incomplete)');
+INSERT INTO competition VALUES ('pl-wm-b-2-2026', 11, 'Warmińsko-mazurska klasa B, grupa 2', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://www.laczynaspilka.pl/rozgrywki?season=3c77d143-8010-4073-9842-d6b63365ffce&leagueGroup=e978c8e5-d903-4a89-b6b5-8d5da6c567ee&leagueId=337bb869-0b42-484f-8eca-0c8842a13ec9&subLeague=b7d2c55b-e2af-44e2-9df2-3f6e05dc1768&enumType=ZpnAndLeagueAndPlay&group=4885750d-c754-45b9-be62-622caac0ceb2&voivodeship=6fc32a12-577f-4d36-ab65-12b2aef365f8&isAdvanceMode=false&genderType=Male', 'PZPN — confirmed league membership (2026/27)');
 INSERT INTO club VALUES ('pl-wm-polonia-ii-markusy', 'Polonia II Markusy', 'Markusy', 'MAR2', '#79a9da', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-2-2026', 'pl-wm-polonia-ii-markusy', 0);
 INSERT INTO club VALUES ('pl-wm-jastrzab-gledy', 'Jastrząb Ględy', 'Ględy', 'GLE', '#dfbd72', NULL, NULL);
@@ -334,7 +334,7 @@ INSERT INTO club VALUES ('pl-wm-zalew-frombork', 'Zalew Frombork', 'Frombork', '
 INSERT INTO membership VALUES ('pl-wm-b-2-2026', 'pl-wm-zalew-frombork', 10);
 INSERT INTO club VALUES ('pl-wm-zabianka-zabi-rog', 'Żabianka Żabi Róg', 'Żabi Róg', 'ZAB', '#e09d77', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-2-2026', 'pl-wm-zabianka-zabi-rog', 11);
-INSERT INTO competition VALUES ('pl-wm-b-3-2026', 12, 'Warmińsko-mazurska klasa B, grupa 3', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://wmzpn.pl/?page_id=41602', 'WMZPN — directory snapshot (verified listed teams; may be incomplete)');
+INSERT INTO competition VALUES ('pl-wm-b-3-2026', 12, 'Warmińsko-mazurska klasa B, grupa 3', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://www.laczynaspilka.pl/rozgrywki?season=3c77d143-8010-4073-9842-d6b63365ffce&leagueGroup=e978c8e5-d903-4a89-b6b5-8d5da6c567ee&leagueId=337bb869-0b42-484f-8eca-0c8842a13ec9&subLeague=b7d2c55b-e2af-44e2-9df2-3f6e05dc1768&enumType=ZpnAndLeagueAndPlay&group=b7ee2253-ab8b-46ff-93af-c94500e196c1&voivodeship=6fc32a12-577f-4d36-ab65-12b2aef365f8&isAdvanceMode=false&genderType=Male', 'PZPN — confirmed league membership (2026/27)');
 INSERT INTO club VALUES ('pl-wm-perkun-ii-orzyny', 'Perkun II Orżyny', 'Orżyny', 'ORZ2', '#dfbd72', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-perkun-ii-orzyny', 0);
 INSERT INTO club VALUES ('pl-wm-orzyc-janowo', 'Orzyc Janowo', 'Janowo', 'JAN', '#bb85c5', NULL, NULL);
@@ -351,35 +351,35 @@ INSERT INTO club VALUES ('pl-wm-gks-gietrzwald-unieszewo', 'GKS Gietrzwałd-Unie
 INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-gks-gietrzwald-unieszewo', 6);
 INSERT INTO club VALUES ('pl-wm-lesnik-nowe-ramuki', 'Leśnik Nowe Ramuki', 'Nowe Ramuki', 'NOW', '#bb85c5', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-lesnik-nowe-ramuki', 7);
-INSERT INTO club VALUES ('pl-wm-omulew-ii-wielbark', 'Omulew II Wielbark', 'Wielbark', 'WIE2', '#a0c8b7', NULL, NULL);
-INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-omulew-ii-wielbark', 8);
+INSERT INTO club VALUES ('pl-wm-lks-ii-roznowo', 'LKS II Różnowo', 'Różnowo', 'ROZ2', '#a0c8b7', NULL, NULL);
+INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-lks-ii-roznowo', 8);
 INSERT INTO club VALUES ('pl-wm-wtks-agricola-mierki', 'WTKS AGRICOLA Mierki', 'Mierki', 'MIE', '#79c58e', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-wtks-agricola-mierki', 9);
 INSERT INTO club VALUES ('pl-wm-walpusza-07-jesionowiec', 'Wałpusza 07 Jesionowiec', 'Jesionowiec', 'JES', '#e09d77', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-walpusza-07-jesionowiec', 10);
-INSERT INTO club VALUES ('pl-wm-zryw-jedwabno', 'Zryw Jedwabno', 'Jedwabno', 'JED', '#79a9da', NULL, NULL);
-INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-zryw-jedwabno', 11);
-INSERT INTO competition VALUES ('pl-wm-b-4-2026', 13, 'Warmińsko-mazurska klasa B, grupa 4', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://wmzpn.pl/?page_id=41602', 'WMZPN — directory snapshot (verified listed teams; may be incomplete)');
+INSERT INTO club VALUES ('pl-wm-olimpia-ii-olsztynek', 'Olimpia II Olsztynek', 'Olsztynek', 'OLS2', '#79a9da', NULL, NULL);
+INSERT INTO membership VALUES ('pl-wm-b-3-2026', 'pl-wm-olimpia-ii-olsztynek', 11);
+INSERT INTO competition VALUES ('pl-wm-b-4-2026', 13, 'Warmińsko-mazurska klasa B, grupa 4', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://www.laczynaspilka.pl/rozgrywki?season=3c77d143-8010-4073-9842-d6b63365ffce&leagueGroup=e978c8e5-d903-4a89-b6b5-8d5da6c567ee&leagueId=337bb869-0b42-484f-8eca-0c8842a13ec9&subLeague=b7d2c55b-e2af-44e2-9df2-3f6e05dc1768&enumType=ZpnAndLeagueAndPlay&group=34438712-87a8-4300-a5ad-2df29ecb415d&voivodeship=6fc32a12-577f-4d36-ab65-12b2aef365f8&isAdvanceMode=false&genderType=Male', 'PZPN — confirmed league membership (2026/27)');
 INSERT INTO club VALUES ('pl-wm-unia-susz', 'Unia Susz', 'Susz', 'SUS', '#bb85c5', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-unia-susz', 0);
 INSERT INTO club VALUES ('pl-wm-osa-zabrowo', 'Osa Ząbrowo', 'Ząbrowo', 'ZAB', '#a0c8b7', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-osa-zabrowo', 1);
 INSERT INTO club VALUES ('pl-wm-avista-lazyn', 'Avista Łążyn', 'Łążyn', 'LAZ', '#79c58e', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-avista-lazyn', 2);
-INSERT INTO club VALUES ('pl-wm-czarni-ii-rudzienice', 'Czarni II Rudzienice', 'Rudzienice', 'RUD2', '#e09d77', NULL, NULL);
-INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-czarni-ii-rudzienice', 3);
+INSERT INTO club VALUES ('pl-wm-drweca-ii-nowe-miasto-lubawskie', 'Drwęca II Nowe Miasto Lubawskie', 'Nowe Miasto Lubawskie', 'NOW2', '#e09d77', NULL, NULL);
+INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-drweca-ii-nowe-miasto-lubawskie', 3);
 INSERT INTO club VALUES ('pl-wm-mewa-smykowo', 'Mewa Smykowo', 'Smykowo', 'SMY', '#79a9da', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-mewa-smykowo', 4);
-INSERT INTO club VALUES ('pl-wm-polonia-ii-ilowo', 'Polonia II Iłowo', 'Iłowo', 'ILO2', '#dfbd72', NULL, NULL);
-INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-polonia-ii-ilowo', 5);
-INSERT INTO club VALUES ('pl-wm-mks-ii-dzialdowo', 'MKS II Działdowo', 'Działdowo', 'DZI2', '#bb85c5', NULL, NULL);
-INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-mks-ii-dzialdowo', 6);
+INSERT INTO club VALUES ('pl-wm-mlode-lwy-mszanowo', 'Młode Lwy Mszanowo', 'Mszanowo', 'MSZ', '#dfbd72', NULL, NULL);
+INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-mlode-lwy-mszanowo', 5);
+INSERT INTO club VALUES ('pl-wm-gks-colet-ii-kozlowo', 'GKS Colet II Kozłowo', 'Kozłowo', 'KOZ2', '#bb85c5', NULL, NULL);
+INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-gks-colet-ii-kozlowo', 6);
 INSERT INTO club VALUES ('pl-wm-wicher-gwizdziny', 'Wicher Gwiździny', 'Gwiździny', 'GWI', '#a0c8b7', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-wicher-gwizdziny', 7);
 INSERT INTO club VALUES ('pl-wm-wel-bratian', 'Wel Bratian', 'Bratian', 'BRA', '#79c58e', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-wel-bratian', 8);
-INSERT INTO club VALUES ('pl-wm-zamek-ii-szymbark', 'Zamek II Szymbark', 'Szymbark', 'SZY2', '#e09d77', NULL, NULL);
-INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-zamek-ii-szymbark', 9);
+INSERT INTO club VALUES ('pl-wm-gks-ii-grunwald', 'GKS II Grunwald', 'Gierzwałd', 'GIE2', '#e09d77', NULL, NULL);
+INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-gks-ii-grunwald', 9);
 INSERT INTO club VALUES ('pl-wm-zak-jamielnik', 'Żak Jamielnik', 'Jamielnik', 'JAM', '#79a9da', NULL, NULL);
 INSERT INTO membership VALUES ('pl-wm-b-4-2026', 'pl-wm-zak-jamielnik', 10);
 INSERT INTO competition VALUES ('pl-wm-b-5-2026', 14, 'Warmińsko-mazurska klasa B, grupa 5', 'Polska', 'PL', '2026/27', '2026-07-01', '2026-08-15', '2027-06-30', 7, 2, 11, 112, 'https://wmzpn.pl/?display=table&leagueN=b7d2c55b-e2af-44e2-9df2-3f6e05dc1768&page_id=1625&play=c7a545a8-9770-4a42-b5f8-8fcbda7e3cf6&season=3c77d143-8010-4073-9842-d6b63365ffce', 'WMZPN — league membership (2026/27)');

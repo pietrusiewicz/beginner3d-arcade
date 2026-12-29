@@ -8,8 +8,9 @@ test("WMZPN catalogue: verified teams in every level and separate reserve identi
  for(const [suffix,count] of Object.entries(counts)){
   const c=M.competition("pl-wm-"+suffix+"-2026");
   assert.equal(c.clubs.length,count);assert.equal(c.season,"2026/27");
-  assert(c.source.startsWith("https://wmzpn.pl/"));
-  if(["a-2","b-2","b-3","b-4"].includes(suffix))assert(c.sourceLabel.includes("may be incomplete"));
+  assert(["https://wmzpn.pl/","https://www.laczynaspilka.pl/"].some(prefix=>c.source.startsWith(prefix)));
+  assert(!c.sourceLabel.includes("may be incomplete"));
+  if(["a-2","b-2","b-3","b-4"].includes(suffix))assert(c.sourceLabel.includes("PZPN — confirmed"));
   for(const club of c.clubs){assert(!ids.has(club.id));ids.add(club.id);assert.equal(club.mapX,null);}
  }
  assert.equal(ids.size,160);
@@ -32,4 +33,10 @@ test("Every regional group generates a full simulated home-and-away season withi
   assert.equal(pairs.size,n*(n-1));assert(M.standings(s).every(row=>row.p===2*(n-1)));
   assert.deepEqual(M.restore(JSON.parse(JSON.stringify(s))),s);
  }
+});
+
+test("PZPN verification replaces six inactive directory entries with current group members",()=>{
+ const expected={"b-3":["lks-ii-roznowo","olimpia-ii-olsztynek"],"b-4":["drweca-ii-nowe-miasto-lubawskie","mlode-lwy-mszanowo","gks-colet-ii-kozlowo","gks-ii-grunwald"]};
+ for(const [suffix,ids] of Object.entries(expected)) for(const id of ids) assert(M.clubsFor("pl-wm-"+suffix+"-2026").some(c=>c.id==="pl-wm-"+id));
+ for(const removed of ["omulew-ii-wielbark","zryw-jedwabno","czarni-ii-rudzienice","polonia-ii-ilowo","mks-ii-dzialdowo","zamek-ii-szymbark"]) assert(!M.club("pl-wm-"+removed));
 });
