@@ -18,6 +18,12 @@ try:
             errors=[]
             page.on("pageerror",lambda e: errors.append(str(e)))
             page.goto(base)
+            expect(page.locator("#arcade-xp")).to_have_text("0 XP")
+            page.evaluate("localStorage.setItem(\'virsliga-career-v1\',JSON.stringify({version:1,competition:\'lv-3-west-2026\',highlights:{m1:\'Goal\'},results:{m1:{}},trainingDays:[\'2026-04-04\']}))")
+            page.reload()
+            expect(page.locator("#arcade-xp")).to_have_text("17 XP")
+            page.evaluate("localStorage.removeItem(\'virsliga-career-v1\')")
+            page.reload()
             expect(page.locator(".card:visible")).to_have_count(1)
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             assert page.locator("img").evaluate_all("(images)=>images.every(i=>i.complete && i.naturalWidth>0)")
