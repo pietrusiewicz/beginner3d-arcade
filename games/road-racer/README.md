@@ -1,6 +1,6 @@
 # Road Racer • Mazury
 
-Otwórz index.html w przeglądarce z WebGL. Gra działa z pliku i na statycznym serwerze bez kompilacji, CDN i usług sieciowych. Do uruchomienia wystarczą index.html, route.js, world.js, engine-audio.js, game.js i vendor/. Zachowaj atrybucję oraz plik licencji biblioteki.
+Otwórz index.html w przeglądarce z WebGL. Gra działa z pliku i na statycznym serwerze bez kompilacji, CDN i usług sieciowych. Zachowaj układ games/road-racer/ i współdzielony plik assets/arcade-xp.js w katalogu repozytorium dla obsługi XP. Zachowaj atrybucję oraz plik licencji biblioteki.
 
 Enter lub Start rozpoczyna próbę. W/S to gaz i hamulec, A/D sterują. Działają też strzałki i przyciski dotykowe. Esc lub przycisk pauzy pozwala wznowić albo ponowić próbę. Czas biegnie od pierwszego ruszenia. Rekord jest osobny dla każdej trasy i lokalny, zależny od dostępności localStorage. Dotychczasowy rekord Giżycka pozostaje pod kluczem rr-01. To wirtualna próba na zamkniętym torze. Gra nie służy do nawigacji ani porównywania czasów na drodze publicznej.
 
@@ -37,15 +37,17 @@ Test w Chrome uruchom poleceniem `node tests/mouse.cjs` z opcjonalnym katalogiem
 
 Minimapa pokazuje ten sam wygładzony przebieg trasy OSM, co droga 3D, północ na górze, start, metę, aktualne położenie i pokonany odcinek. To mapa gry, nie nawigacja drogowa.
 
-Automatyczny wskaźnik biegów 1–5 i obrotomierz używają bieżącej prędkości. Obroty spadają po zmianie biegu, a niższy próg redukcji ogranicza częste przełączanie. Wskaźnik nie zmienia dotychczasowej mechaniki przyspieszenia ani hamowania.
+Pięciobiegowy automat wyznacza siłę napędową z przełożenia, obrotów i obciążenia. Zmiana w górę zajmuje 210 ms, a redukcja 150 ms z krótkim podbiciem obrotów. Podczas zmiany moment wraca stopniowo. Gaz i hamulec mają osobne czasy narastania i zwalniania. Po odjęciu gazu działają opory ruchu i hamowanie silnikiem. Sterowanie klawiaturą, myszą i dotykiem korzysta ze wspólnego wygładzania. Przy dużej prędkości maksymalny kąt skrętu maleje. Neutralny układ utrzymuje wybrany pas. Kamera zwiększa dystans wraz z prędkością.
 
 
 ## Dźwięk silnika
 
-Autorska synteza Web Audio; brak nagrań, muzyki i zewnętrznych usług. Silnik czterosuwowy czterocylindrowy: częstotliwość impulsów wydechu to RPM × 2/60 Hz, z harmonicznymi i filtrowanym szumem dolotu. Gaz zwiększa głośność i otwarcie filtra, obroty i skok przy zmianie biegu sterują częstotliwością. Pauza, meta i wyjście z karty wyciszają silnik. Dźwięk jest odblokowywany przez Start/Wznów. Menu zawiera osobną regulację głośności i wyciszenie, zapamiętywane lokalnie; ikona w HUD pozwala wyciszyć w czasie jazdy. Brak obsługi Web Audio nie blokuje gry.
+Autorska synteza Web Audio; brak nagrań, muzyki i zewnętrznych usług. Silnik czterosuwowy czterocylindrowy: częstotliwość impulsów wydechu to RPM × 2/60 Hz, z harmonicznymi i filtrowanym szumem dolotu. Drugi oscylator modeluje nierówności cyklu czterech cylindrów. Rozstrojone delikatnie obroty jałowe, filtrowany szum wydechu i krótkie podbicie przy redukcji zależą od stanu napędu. Obciążenie reguluje głośność i barwę. Pauza, meta i wyjście z karty wyciszają silnik. Dźwięk jest odblokowywany przez Start/Wznów. Menu zawiera osobną regulację głośności i wyciszenie, zapamiętywane lokalnie; ikona w HUD pozwala wyciszyć w czasie jazdy. Brak obsługi Web Audio nie blokuje gry.
 
 Testy: `node tests/routes-audio.cjs screenshots` sprawdza trzy trasy, oddzielne rekordy, działanie offline, realny sygnał audio, wyciszenie/pauzę, głośność, tryb bez Web Audio i widok mobilny. Aby użyć własnego Chromium, podaj CHROME_EXECUTABLE=/ścieżka/do/chromium.
 
+
+Dodatkowy test lokalny `node tests/driving.cjs screenshots` prowadzi auto klawiszem W do mety w pętli animacji Chrome, bez wywoływania kroków symulacji z testu. Mierzy sygnał za kompresorem przez AnalyserNode na postoju, przy przyspieszaniu, po odjęciu gazu i po hamowaniu. Sprawdza pięć biegów, przerwę w napędzie, położenie na pasie i zapis rekordu. Katalog zrzutów jest opcjonalny i powinien wcześniej istnieć.
 
 ## Arcade XP
 

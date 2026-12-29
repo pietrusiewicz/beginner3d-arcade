@@ -1,7 +1,7 @@
 // Original low-poly road coupe. Forward is -Z; +Z is the rear.
 const car=new T.Group()
 scene.add(car)
-const bodyColor=0x9c4332,black=0x222522,glass=0x263e46,trim=0x343936
+const bodyColor=0xd44423,black=0x222522,glass=0x233d52,trim=0x343936
 function part(x,y,z,w,h,d,color,geo=shapes.box,parent=car){
   const m=mesh(geo,{color},parent)
   m.position.set(x,y,z);m.scale.set(w,h,d)
@@ -58,12 +58,19 @@ part(0,.755,2.132,1.67,.22,.025,trim)
 part(0,.748,2.149,.49,.155,.018,0xd4d0b8)
 part(0,.414,2.161,.94,.10,.018,black)
 for(let i=-3;i<=3;i++)part(i*.115,.415,2.173,.021,.082,.011,0x56594f)
+// Integrated ducktail, vent fins, glass heater lines and a centre stop light.
+part(0,1.022,1.99,1.65,.035,.16,0x262b30).rotation.x=-.14
+for(let i=-2;i<=2;i++)part(i*.19,.321,2.13,.027,.115,.22,0x181e23)
+for(let i=1;i<=5;i++)part(0,1.50-.46*i/6,.635+.79*i/6,1.28,.009,.012,0x465b63)
+const stopLight=part(0,1.492,.671,.56,.035,.026,0x8e1816)
 const tires=[],lamps=[]
 for(const side of [-1,1]){
   // Rear lamp housing with a warm red running light and brighter brake.
   part(side*.64,.759,2.151,.41,.186,.035,0x431d19)
-  lamps.push(part(side*.68,.786,2.175,.32,.10,.026,0xd12e21))
-  part(side*.51,.715,2.175,.071,.061,.026,0xd4a374)
+  lamps.push(part(side*.64,.793,2.175,.37,.056,.026,0xee291b))
+  part(side*.68,.718,2.175,.282,.027,.026,0xff4821)
+  part(side*.494,.718,2.175,.073,.028,.026,0xf3dec8)
+  part(side*.834,.75,2.175,.027,.133,.026,0xf53518)
   part(side*.62,.70,-2.131,.39,.125,.029,0xd3c7a6)
   const exhaust=part(side*.61,.37,2.16,1,1,1,0x666a63,new T.CylinderGeometry(.075,.075,.18,12))
   exhaust.rotation.x=Math.PI/2
@@ -135,14 +142,30 @@ function drawMap(at){
   $('#mini-player').setAttribute('transform','translate('+mx.toFixed(2)+' '+my.toFixed(2)+') rotate('+heading.toFixed(2)+')')
   $('#mini-progress').setAttribute('stroke-dasharray',(s/lengthM).toFixed(4)+' 1')
 }
-// Automatic transmission display: speed-based ratios and hysteretic shifts.
-// This does not alter the arcade acceleration or braking characteristics.
-const upshift=[11.5,20,29,38],rpmRatio=[490,300,218,164,128]
+// Gear-specific wheel thrust, closed-throttle drag and clutch engagement.
+const upshift=[11.5,20,29,38],rpmRatio=[570,338,236,180,146]
+const thrust=[10.4,8.7,7.3,6.1,5.25]
+let gas=0,brake=0,load=0,shiftTime=0,blip=0
+function approach(value,target,rate,dt){
+  return value+(target-value)*(1-Math.exp(-rate*dt))
+}
 function transmission(dt){
-  while(gear<5&&v>=upshift[gear-1])gear++
-  while(gear>1&&v<upshift[gear-2]*.74)gear--
-  const target=T.MathUtils.clamp(900+v*rpmRatio[gear-1],900,7400)
-  rpm+=(target-rpm)*Math.min(1,13*dt)
+  const stop=braking(),power=!stop&&(keys.has('KeyW')||(pedals&1))
+  gas=approach(gas,power?1:0,power?9:17,dt)
+  brake=approach(brake,stop?1:0,stop?13:19,dt)
+  shiftTime=Math.max(0,shiftTime-dt)
+  blip=Math.max(0,blip-dt*6)
+  if(!shiftTime){
+    if(gear<5&&v>=upshift[gear-1]){gear++;shiftTime=.21}
+    else if(gear>1&&v<upshift[gear-2]*.74){gear--;shiftTime=.15;blip=1}
+  }
+  const clutch=1-T.MathUtils.smoothstep(shiftTime,0,.14)
+  load=gas*clutch*(1-brake)
+  const target=Math.max(900+load*1100,v*rpmRatio[gear-1])+blip*480
+  rpm=approach(rpm,Math.min(7400,target),shiftTime?21:13,dt)
+  const torque=1-.23*((rpm-4350)/3700)**2
+  const drag=.32+.0022*v*v+(1-gas)*(.4+rpm/5100)
+  return load*thrust[gear-1]*torque-drag-brake*14.8
 }
 const canvas=renderer.domElement
 let mouseMode=false, lastX=null, wheel=0, pedals=0, idle=0
@@ -204,7 +227,7 @@ function menu(mode){
   $('#xp-goal').textContent=(best?best<=goal?'Trasa: 10/10 XP':'Trasa: 5/10 XP':'Trasa: 0/10 XP')+' · cel czasu: '+clock(goal)
 }
 function start(){
-  if(state!=='pause'){s=v=x=angle=steer=t=0;gear=1;rpm=900}
+  if(state!=='pause'){s=v=x=angle=steer=t=0;gear=1;rpm=900;gas=brake=load=shiftTime=blip=0}
   last=performance.now();menu('drive');engine.unlock().then(syncSound)
 }
 $('#go').onclick=start
@@ -231,15 +254,17 @@ for(const el of document.querySelectorAll('[data-key]')){
 // Longitudinal metric accounts for the longer/shorter arc of an offset line.
 function step(dt){
   const off=Math.abs(x)>3.85
-  const accel=braking()?-18:(keys.has('KeyW')||(pedals&1))?9:-1.6
-  v=T.MathUtils.clamp(v+(accel-.004*v*v-(off?1.45*v:0))*dt,0,46)
-  transmission(dt)
+  const accel=transmission(dt)
+  v=T.MathUtils.clamp(v+(accel-(off?1.45*v:0))*dt,0,46)
   if(!v&&!s)return
   t+=dt
   const input=steering(dt)
-  steer+=(input-steer)*Math.min(1,10*dt)
+  const reversing=input*steer<0
+  steer=approach(steer,input,reversing?21:input?12:18,dt)
   if(!input&&Math.abs(steer)<1e-5)steer=0
-  angle=T.MathUtils.clamp(angle+(steer*Math.min(1.3,v*.13)-angle*3.1)*dt,-.65,.65)
+  // Limit lateral speed at high road speeds and settle promptly on release.
+  const lock=Math.min(.43,7.6/Math.max(1,v))
+  angle=approach(angle,steer*lock,input?7:13,dt)
   if(!steer&&Math.abs(angle)<1e-5)angle=0
   const before=frame(s-2).yaw,after=frame(s+2).yaw
   const curvature=Math.atan2(Math.sin(after-before),Math.cos(after-before))/4
@@ -259,7 +284,10 @@ function draw(){
   const {at,f,yaw}=frame(s)
   car.position.copy(at(x))
   car.rotation.set(0,yaw-angle,-steer*v*.001,'YXZ')
-  for(const wheel of tires)wheel.rotation.x=-s/.36
+  for(const wheel of tires){
+    wheel.rotation.set(-s/.36,wheel.position.z<0?-steer*.32:0,0,'YXZ')
+  }
+  stopLight.material.emissive.setHex(braking()?0xff3820:0)
   for(const lamp of lamps)lamp.material.emissive.setHex(braking()?0xff4924:0x460d08)
   if(drivingMouse())$('#meter i').style.left=(50+steer*48)+'%'
   const intro=state==='menu'
@@ -274,8 +302,8 @@ function draw(){
     if(chaseOffset===null||s<chaseDistance||s-chaseDistance>12)chaseOffset=x*.85
     else chaseOffset+=(x*.85-chaseOffset)*(1-Math.exp(-12*dt))
     chaseDistance=s;chaseStamp=now
-    camera.position.copy(frame(s-7.9).at(chaseOffset,3.38))
-    camera.lookAt(frame(s+9).at(chaseOffset,.75))
+    camera.position.copy(frame(s-7.12-v*.012).at(chaseOffset,3.22+v*.006))
+    camera.lookAt(frame(s+10).at(chaseOffset,.94))
   }
   drawMap(car.position)
   $('#gear').textContent=gear
@@ -293,7 +321,7 @@ function tick(now){
   let dt=Math.min(.12,(now-last)/1000);last=now
   while(dt>0&&state==='drive'){step(Math.min(dt,1/100));dt-=.01}
   if(state==='drive'||previous!==state)draw()
-  if(state==='drive')engine.update(rpm,gear,keys.has('KeyW')||(pedals&1),braking())
+  if(state==='drive')engine.update(rpm,gear,load,brake,blip,v)
   previous=state
   requestAnimationFrame(tick)
 }
