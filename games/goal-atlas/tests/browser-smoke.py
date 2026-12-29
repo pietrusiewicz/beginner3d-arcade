@@ -16,7 +16,7 @@ with ThreadingHTTPServer(("127.0.0.1",0),partial(SimpleHTTPRequestHandler,direct
                               has_touch=mobile,is_mobile=mobile,device_scale_factor=1)
         errors=[]
         page.on("pageerror",lambda e: errors.append(str(e)))
-        page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.goto(f"http://127.0.0.1:{server.server_port}/?mode=maze")
         page.locator("#game-settings summary").click()
         page.get_by_role("button",name="About / Erasmus+ BIP").click()
         assert page.get_by_text("From Elbląg to Liepāja").is_visible()

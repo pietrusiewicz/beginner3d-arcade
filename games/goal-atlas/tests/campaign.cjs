@@ -55,7 +55,7 @@ async function play(browser, mobile) {
     assert.equal(await page.locator(".route-stop.completed").count(), n);
     assert.equal(await page.locator(".route-stop.locked").count(), Math.max(0,3-n));
   };
-  await page.goto(pathToFileURL(resolve("_site/index.html")).href);
+  await page.goto(pathToFileURL(resolve("_site/index.html")).href+"?mode=maze");
   await press("#maze-options summary");
   await press("[data-action=away-days]");
   await summary(0);

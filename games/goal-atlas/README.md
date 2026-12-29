@@ -129,3 +129,9 @@ WASD repositions the player within a bounded approach area before the shot. Use 
 The disabled Online menu entry is a placeholder for possible future work, not an available network mode.
 
 Open play: E or the Shoot / Pass button selects the marked teammate. Hold and release to pass; a completed pass leads to a teammate shot, and a goal from that shot counts as an assist, not a personal goal. A moving defender can intercept passes or block shots. This is a short situational highlight, not continuous dribbling or a full eleven-a-side engine.
+
+## Club catalogue and competition careers
+
+The main entry is the career dashboard, with Player, Training, Calendar, Table and Competitions tabs. Classic Maze and Away Days remain under Original maze. Online is a disabled placeholder. The SQLite catalogue in `catalog/football.sqlite` stores licensed club participation only: Latvian 3. līga West (2026), Virslīga (2026), and Polish Ekstraklasa (2026/27). Source URLs are in the database and competition UI. All simulated fixtures/results are fictional; no club crests or official scores are bundled. Illustrative kits use simple colors. Each league has a separate local browser save, and the original version-1 Latvian save is migrated without changing fixture IDs. A club switch within a league replaces that league's season only after confirmation.
+
+Rebuild from SQL with `python catalog/build.py`; verify the committed SQLite/JSON/JS with `python catalog/build.py --check`. The installation is static: no SQLite server is required, and player progress remains in localStorage. Non-Latvian travel uses a labelled schematic, not an asserted road route or stadium location.

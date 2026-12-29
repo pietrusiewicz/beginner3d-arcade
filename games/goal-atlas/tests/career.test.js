@@ -77,3 +77,23 @@ test("assist scores one team goal without increasing personal goals, and is pers
  while(M.nextRound(penalty)){penalty=M.advance(penalty,M.nextRound(penalty).day);if(M.highlight(penalty)?.kind==="penalty")break;penalty=M.simulate(penalty);}
  penalty=M.startHighlight(penalty,token);assert.equal(M.finishHighlight(penalty,token,"Assist"),penalty);
 });
+
+test("SQLite-exported competitions support odd/even formats and complete reproducible seasons",()=>{
+ for(const [id,count,roundCount,pairCount] of [["lv-3-west-2026",5,10,8],["lv-virsliga-2026",10,36,36],["pl-ekstraklasa-2026",18,34,34]]){
+  let s=M.fresh(undefined,id);const league=M.competition(s),rounds=M.roundsFor(s);
+  assert.equal(M.clubsFor(s).length,count);assert.equal(rounds.length,roundCount);assert.equal(M.matchesPerClub(s),pairCount);
+  let dates=new Set();for(const r of rounds){
+   assert(!dates.has(r.day)&&r.day>=league.kickoff&&r.day<=league.end);dates.add(r.day);
+   const participants=r.matches.flatMap(m=>[m.home,m.away]);assert.equal(new Set(participants).size,participants.length);
+   assert.equal(participants.length,count-count%2);
+   s=M.advance(s,r.day);assert.equal(s.day,r.day);s=M.simulate(s);
+  }
+  assert(M.standings(s).every(c=>c.p===pairCount));assert.deepEqual(M.restore(JSON.parse(JSON.stringify(s))),s);
+ }
+});
+test("legacy version 1 Latvian save keeps fixture ids, progress and profile after catalog migration",()=>{
+ let s=M.advance(M.fresh("goldingen"),M.KICKOFF),m=M.highlight(s);s=M.startHighlight(s,"1122334455667788");s=M.finishHighlight(s,"1122334455667788","Assist");
+ const old={...s};delete old.competition;
+ const upgraded=M.restore(JSON.parse(JSON.stringify(old)));assert.equal(upgraded.competition,M.DEFAULT);
+ assert.deepEqual(upgraded.results,s.results);assert.deepEqual(upgraded.highlights,s.highlights);assert.equal(M.playerStats(upgraded).assists,1);
+});

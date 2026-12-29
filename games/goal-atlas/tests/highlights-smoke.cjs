@@ -16,11 +16,11 @@ const server=http.createServer((req,res)=>{
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile,isMobile:mobile});
   const device=mobile?"mobile":"desktop", errors=[];page.on("pageerror",e=>errors.push(e.message));
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("virsliga-career-v1")));
-  await page.goto(origin+"/index.html");assert(await page.locator(".online-soon").isDisabled());await page.screenshot({path:"screenshots/simple-menu-"+device+".png"});
-  await page.locator("a[href='career.html']").click();await page.selectOption("#career-club","goldingen");
+  await page.goto(origin+"/index.html");await page.waitForURL(/career\.html/);assert(await page.locator(".online-soon").isDisabled());await page.screenshot({path:"screenshots/simple-menu-"+device+".png"});
+  await page.selectOption("#career-club","goldingen");
   await page.click("#advance-fixture");await page.click("#play-highlight");
   await page.waitForSelector("#penalties.active");assert.equal((await read()).results.r1m1,undefined);
-  await page.click("#pk-leave");await page.waitForURL("**/career.html");assert.equal((await read()).pending,null);assert.equal(Object.keys((await read()).results).length,0);
+  await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);assert.equal((await read()).pending,null);assert.equal(Object.keys((await read()).results).length,0);
   await page.click("#play-highlight");const highlightUrl=page.url();
   await page.reload();await page.waitForSelector("#penalties.active");assert.equal(Object.keys((await read()).results).length,0);
   await page.waitForSelector("#penalties.overview[data-match-phase=intro]");
@@ -47,18 +47,18 @@ const server=http.createServer((req,res)=>{
   await page.waitForSelector("#penalties.overview[data-match-phase=outro]");
   await page.waitForSelector("#pk-final:not([hidden])");assert.match(await page.textContent("#pk-score"),/90'/);
   assert.equal(Object.keys((await read()).results).length,0); // do not credit until save
-  await page.click("#pk-back");await page.waitForURL("**/career.html");const saved=await read();
+  await page.click("#pk-back");await page.waitForURL(/career\.html(?:#.*)?$/);const saved=await read();
   assert.equal(Object.keys(saved.results).length,2);assert.equal(Object.keys(saved.highlights).length,1);assert.equal(saved.pending,null);
   const result=Object.values(saved.highlights)[0];assert((mobile?["Goal","Miss","Saved","Blocked"]:["Assist","Pass completed","Intercepted","Missed pass"]).includes(result));
   assert.match(await page.textContent("#season-progress"),/1 \/ 10/);
-  await page.goto(highlightUrl);await page.waitForURL("**/career.html");assert.deepEqual(await read(),saved);
+  await page.goto(highlightUrl);await page.waitForURL(/career\.html(?:#.*)?$/);assert.deepEqual(await read(),saved);
   await page.reload();assert.deepEqual(await read(),saved);
   await page.screenshot({path:"screenshots/career-result-"+device+".png",fullPage:true});
   if(!mobile){
     // Use the canonical simulation model for test setup, then exercise the actual rare penalty screen.
     await page.evaluate(()=>{const C=CareerModel;let s=C.restore(JSON.parse(localStorage.getItem("virsliga-career-v1")));while(C.nextRound(s)){s=C.advance(s,C.nextRound(s).day);if(C.highlight(s)?.kind==="penalty")break;s=C.simulate(s);}localStorage.setItem("virsliga-career-v1",JSON.stringify(s));});
     await page.reload();await page.click("#play-highlight");await page.waitForSelector("#penalties[data-chance-kind=penalty][data-match-phase=ready]");assert(await page.locator("#pk-pass").isHidden());
-    await page.screenshot({path:"screenshots/rare-penalty-desktop.png"});await page.click("#pk-leave");await page.waitForURL("**/career.html");
+    await page.screenshot({path:"screenshots/rare-penalty-desktop.png"});await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);
   }
   assert.deepEqual(errors,[]);await page.close();
  }}finally{await browser.close();server.close();}

@@ -13,7 +13,7 @@ async function play(browser,mobile) {
   page.on("pageerror",e=>errors.push(e.message));
   page.setDefaultTimeout(7500);
   const click=selector=>mobile?page.tap(selector):page.click(selector);
-  await page.goto(pathToFileURL(resolve("_site/index.html")).href);
+  await page.goto(pathToFileURL(resolve("_site/index.html")).href+"?mode=maze");
   await click("#game-settings summary");
   await page.selectOption("#club-select","FS Jelgava");
   await click("#game-settings summary");

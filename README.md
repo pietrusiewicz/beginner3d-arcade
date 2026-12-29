@@ -16,3 +16,7 @@ Otwórz http://localhost:8000. Nie publikuj plików `.git`, testów ani dokument
 Goal Atlas rozwijaj tutaj; oryginalny projekt Erasmus+ i jego publiczne wydanie zachowują własną historię. Oznaczenia i źródła danych opisano w [dokumentacji gry](games/goal-atlas/README.md).
 
 Projekt nie uruchamia reklam ani kont użytkowników. Przed komercjalizacją sprawdź prawa do nazwy, materiałów i oznaczeń.
+
+### Goal Atlas club catalogue
+
+Goal Atlas uses an offline SQLite catalogue (`games/goal-atlas/catalog/football.sqlite`) for verified club membership data, with reproducible schema and seed SQL. Rebuild the static JSON/JS runtime using `python games/goal-atlas/catalog/build.py`; verify committed data using `python games/goal-atlas/catalog/build.py --check`. The game runs on static hosting: SQLite is a build-time catalogue, not a server-side database. Career progress remains separate browser saves per competition. Fixtures/results and kit colors are illustrative, not official records.
