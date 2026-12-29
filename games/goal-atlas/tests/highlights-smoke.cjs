@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
   await page.screenshot({path:"screenshots/receiving-"+device+".png"});
   await page.waitForSelector("#penalties[data-match-phase=ready][data-chance-kind=open]");assert.equal(await page.textContent("#pk-percent"),"0%");
   if(!mobile)assert(parseInt(await page.textContent("#pk-score"))<65);
-  assert(await page.locator("#pk-pass").isVisible());assert.match(await page.locator("#pk-match-label").innerText(),/Open-play/i);
+  assert(await page.locator("#pk-pass").isVisible());assert.match(await page.locator("#pk-match-label").innerText(),/Through ball/i);
   await page.waitForFunction(()=>document.querySelector("#penalties").dataset.ballZ);
   const before=Number(await page.getAttribute("#penalties","data-ball-z"));
   if(mobile){const b=await page.locator("#pk-movement [data-move=KeyS]").boundingBox();const cdp=await page.context().newCDPSession(page);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});await page.waitForFunction(z=>Number(document.querySelector("#penalties").dataset.ballZ)<z-.25,before);await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}else{await page.keyboard.down("KeyS");await page.waitForFunction(z=>Number(document.querySelector("#penalties").dataset.ballZ)<z-.25,before);await page.keyboard.up("KeyS");const x=Number(await page.getAttribute("#penalties","data-ball-x"));const b=await page.locator("#pk-pitch").boundingBox();await page.mouse.move(b.x+b.width*.78,b.y+b.height*.65);await page.mouse.down({button:"right"});await page.waitForFunction(old=>Number(document.querySelector("#penalties").dataset.ballX)>old+.25,x);await page.mouse.up({button:"right"});}
@@ -53,12 +53,24 @@ const server=http.createServer((req,res)=>{
   }
   await page.waitForSelector("#penalties[data-match-phase=result]");
   await page.screenshot({path:"screenshots/open-play-result-"+device+".png"});
+  for(const scenario of ["cross","wing"]){
+    await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=waiting]');
+    assert.equal(Object.keys((await read()).results).length,0);
+    await page.screenshot({path:"screenshots/chance-"+scenario+"-"+device+".png"});
+    await page.click("#pk-start-action");
+    if(!mobile&&scenario==="cross"){await page.waitForSelector('#penalties[data-scenario=cross][data-match-phase=receive]');await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}
+    else {await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=ready]');
+    if(mobile){const cdp=await page.context().newCDPSession(page),box=await page.locator("#pk-shoot").boundingBox(),finger={x:box.x+box.width/2,y:box.y+box.height/2};await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[finger]});await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
+    else {if(scenario==="wing")await page.click("#pk-pass");await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}}
+    await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=result]');
+    await page.screenshot({path:"screenshots/result-"+scenario+"-"+device+".png"});
+  }
   await page.waitForSelector("#penalties.overview[data-match-phase=outro]");
   await page.waitForSelector("#pk-final:not([hidden])");assert.match(await page.textContent("#pk-score"),/90'/);
   assert.equal(Object.keys((await read()).results).length,0); // do not credit until save
   await page.click("#pk-back");await page.waitForURL(/career\.html(?:#.*)?$/);const saved=await read();
   assert.equal(Object.keys(saved.results).length,2);assert.equal(Object.keys(saved.highlights).length,1);assert.equal(saved.pending,null);
-  const result=Object.values(saved.highlights)[0];assert((mobile?["Goal","Miss","Saved","Blocked","Tackled"]:["Assist","Pass completed","Intercepted","Missed pass","Tackled"]).includes(result));
+  const results=Object.values(saved.highlights)[0];assert.equal(results.length,3);assert(results.every((e,i)=>i===0||e.minute>results[i-1].minute));assert(results.every(e=>["Goal","Miss","Saved","Blocked","Tackled","Assist","Pass completed","Intercepted","Missed pass"].includes(e.outcome)));
   assert.match(await page.textContent("#season-progress"),/1 \/ 10/);
   await page.goto(highlightUrl);await page.waitForURL(/career\.html(?:#.*)?$/);assert.deepEqual(await read(),saved);
   await page.reload();assert.deepEqual(await read(),saved);
