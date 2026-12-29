@@ -22,7 +22,7 @@ async function test(){
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto(url+'/games/road-racer/')
-  await page.waitForFunction(()=>previous==='menu')
+  await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('virsliga-career-v1',JSON.stringify({version:1,competition:'test',highlights:{fixture:'Goal'},results:{fixture:{}},trainingDays:['2026-04-04']})))
   await page.reload()
   const checkHeader=async()=>{
@@ -55,7 +55,7 @@ async function test(){
   await page.waitForURL(url+'/')
   assert.equal(await page.locator('#arcade-xp').textContent(),'27 XP')
   await page.goto(url+'/games/road-racer/?route=goldap')
-  await page.waitForFunction(()=>previous==='menu')
+  await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   assert.equal(await page.locator('#arcade-xp').textContent(),'27 XP')
   for(const size of [{width:390,height:844},{width:320,height:480},{width:844,height:390}]){
    await page.setViewportSize(size);await checkHeader()

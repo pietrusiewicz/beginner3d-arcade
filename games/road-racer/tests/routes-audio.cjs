@@ -10,7 +10,7 @@ async function test(){
   page.on('request',r=>requests.push(r.url()))
   const url=pathToFileURL(__dirname+'/../index.html').href
   await page.goto(url)
-  await page.waitForFunction(()=>previous==='menu')
+  await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-01','101.25'))
   await page.reload()
   assert.equal(await page.evaluate(()=>best),101.25)
@@ -18,7 +18,7 @@ async function test(){
   for(const id of ['gizycko','goldap','olecko']){
    if(id!=='gizycko'){
     await page.selectOption('#route-select',id)
-    await page.waitForFunction(id=>route.id===id&&previous==='menu',id)
+    await page.waitForFunction(id=>typeof previous!=='undefined'&&route.id===id&&previous==='menu',id)
    }
    if(process.argv[2])await page.screenshot({path:process.argv[2]+'/menu-'+id+'.png'})
    assert.equal(await page.evaluate(()=>route.id),id)
@@ -78,7 +78,7 @@ async function test(){
   assert.equal(new Set(reports.map(r=>r.key)).size,3)
   const expected=reports[0].best
   await page.selectOption('#route-select','gizycko')
-  await page.waitForFunction(()=>route.id==='gizycko'&&previous==='menu')
+  await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='gizycko'&&previous==='menu')
   assert.equal(await page.evaluate(()=>best),expected)
   await page.locator('#sound-volume').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.reload()
   assert.equal(await page.locator('#sound-volume').inputValue(),'24')
@@ -92,10 +92,10 @@ async function test(){
   assert.equal(await page.locator('#route-select').inputValue(),'gizycko')
   page.once('dialog',dialog=>dialog.accept())
   await page.selectOption('#route-select','goldap')
-  await page.waitForFunction(()=>route.id==='goldap'&&previous==='menu')
+  await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='goldap'&&previous==='menu')
   assert(await page.evaluate(()=>s===0&&t===0&&v===0))
   await page.selectOption('#route-select','gizycko')
-  await page.waitForFunction(()=>route.id==='gizycko'&&previous==='menu')
+  await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='gizycko'&&previous==='menu')
   await page.setViewportSize({width:390,height:844})
   if(process.argv[2])await page.screenshot({path:process.argv[2]+'/mobile-menu-routes.png'})
   assert(await page.locator('#go').isVisible())
