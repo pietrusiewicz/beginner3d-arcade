@@ -42,6 +42,13 @@ try:
             page.wait_for_url("**/games/goal-atlas/career.html")
             expect(page.get_by_role("tab",name="Player",exact=True)).to_be_visible()
             expect(page.locator("#player-profile")).to_be_visible()
+            expect(page.locator("[data-arcade-back]")).to_have_attribute("href","../../")
+            expect(page.locator("#arcade-xp")).to_have_text("0 XP")
+            assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") == "rgb(22, 34, 29)"
+            assert page.locator("#player-profile").evaluate("(el)=>getComputedStyle(el).backgroundColor") == "rgb(36, 52, 43)"
+            page.get_by_role("tab",name="Training",exact=True).click()
+            page.locator("#record-training").click()
+            expect(page.locator("#arcade-xp")).to_have_text("2 XP")
             assert "/games/goal-atlas/career.html" in page.url
             expect(page.locator("body")).to_be_visible()
             expect(page.locator("#career-club option")).to_have_count(5)
@@ -51,6 +58,7 @@ try:
             page.get_by_role("tab",name="Competitions",exact=True).click()
             page.locator("[data-league=pl-ekstraklasa-2026]").click()
             expect(page.locator("#career-club option")).to_have_count(18)
+            expect(page.locator("#arcade-xp")).to_have_text("2 XP")
             expect(page.locator("#career-date")).to_contain_text("1 July 2026")
             page.select_option("#career-club","pl-slask")
             expect(page.locator("#travel-type")).to_have_text("AWAY")
@@ -91,6 +99,10 @@ try:
             page.locator("#pk-leave").click()
             page.wait_for_url("**/career.html#career-calendar")
             expect(page.locator("#career-calendar")).to_be_visible()
+            expect(page.locator("#arcade-xp")).to_have_text("2 XP")
+            page.locator("[data-arcade-back]").click()
+            page.wait_for_url(base+"/")
+            expect(page.locator("#arcade-xp")).to_have_text("2 XP")
             assert not errors, errors
             page.close()
         browser.close()

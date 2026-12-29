@@ -148,6 +148,7 @@
     $("record-training").textContent=recorded?"Training recorded":"Record selected day's training";
   }
   function renderClub(){
+    const xp=$("arcade-xp");if(xp&&window.ArcadeXP){try{xp.textContent=window.ArcadeXP.readXP(localStorage)+" XP";}catch{xp.textContent="0 XP";}}
     $("profile-name").value=state.player.name;
     $("profile-number").value=state.player.number;
     $("profile-name-preview").textContent=state.player.name;

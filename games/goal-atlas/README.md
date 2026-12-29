@@ -10,7 +10,7 @@ A first-person 3D maze game built with plain HTML, CSS, and JavaScript. This pro
 | --- | --- | --- |
 | [![Away Days](docs/nav/campaign.svg)](#away-days-campaign) | [![Controls](docs/nav/controls.svg)](#controls) | [![Erasmus+ BIP](docs/nav/bip.svg)](#erasmus-bip) |
 
-[Play Virsliga Maze 3D online](https://pietrusiewicz.github.io/virsliga-maze-3d/)
+[Play Goal Atlas in Beginner3D Arcade](https://pietrusiewicz.github.io/arcade/goal-atlas/) · [Original Virsliga Maze 3D](https://pietrusiewicz.github.io/virsliga-maze-3d/)
 
 ## Erasmus+ BIP
 
@@ -108,7 +108,7 @@ The campaign uses a geographic outline of Latvia and approximate distances betwe
 
 Run `node --test tests/*.test.js` and the browser checks in `.github/workflows/test.yml`. The HTTP smoke test covers keyboard and touch input. The campaign test opens the packaged game and walks each maze using simulated key events and synchronous movement steps, without advancing defender AI during the walk.
 
-Run `node tools/package-pages.cjs` with Node 24 to create a fresh `_site/` directory. Its root contains index.html, scripts, styles, assets and the existing WAV files. All game resources use relative paths for the project URL `https://pietrusiewicz.github.io/virsliga-maze-3d/`. The game package can be published separately from the portfolio. For the manual deployment workflow, select GitHub Actions under Settings → Pages, then run **Publish Virsliga to GitHub Pages** from the Actions tab on `main`. The current game is published at the project URL.
+Run `node tools/package-pages.cjs` with Node 24 to create a fresh `_site/` directory. Its root contains index.html, scripts, styles, assets and the existing WAV files. Game resources use relative paths for the Arcade release at `https://pietrusiewicz.github.io/arcade/goal-atlas/`. The runtime package is published from the separate portfolio repository; the historical Virsliga Maze release remains independent. The marked `data-arcade-back` link is `../../` in the source checkout and `../` in the nested public release.
 
 Map data: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) (1:50m public-domain country boundary) and city-centre coordinates from [GeoNames](https://www.geonames.org/lv/largest-cities-in-latvia.html) (CC BY 4.0).
 
@@ -135,3 +135,5 @@ Open play: E or the Shoot / Pass button selects the marked teammate. Hold and re
 The main entry is the career dashboard, with Player, Training, Calendar, Table and Competitions tabs. Classic Maze and Away Days remain under Original maze. Online is a disabled placeholder. The SQLite catalogue in `catalog/football.sqlite` stores licensed club participation only: Latvian 3. līga West (2026), Virslīga (2026), and Polish Ekstraklasa (2026/27). Source URLs are in the database and competition UI. All simulated fixtures/results are fictional; no club crests or official scores are bundled. Illustrative kits use simple colors. Each league has a separate local browser save, and the original version-1 Latvian save is migrated without changing fixture IDs. A club switch within a league replaces that league's season only after confirmation.
 
 Rebuild from SQL with `python catalog/build.py`; verify the committed SQLite/JSON/JS with `python catalog/build.py --check`. The installation is static: no SQLite server is required, and player progress remains in localStorage. Non-Latvian travel uses a labelled schematic, not an asserted road route or stadium location.
+
+The shared Arcade XP module lives at `assets/arcade-xp.js` in the repository root. The standalone game packages an identical copy at `games/goal-atlas/assets/arcade-xp.js`; the CI sync test detects drift. Update both copies together when changing XP rules.
