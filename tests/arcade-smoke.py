@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}"
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True)
+        browser=p.chromium.launch(headless=True,args=["--enable-unsafe-swiftshader"])
         for label,viewport in [("desktop",{"width":1365,"height":920}),("mobile",{"width":390,"height":844})]:
             page=browser.new_page(viewport=viewport)
             errors=[]
@@ -24,10 +24,20 @@ try:
             expect(page.locator("#arcade-xp")).to_have_text("17 XP")
             page.evaluate("localStorage.removeItem(\'virsliga-career-v1\')")
             page.reload()
-            expect(page.locator(".card:visible")).to_have_count(1)
+            expect(page.locator(".card:visible")).to_have_count(2)
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
             assert page.locator("img").evaluate_all("(images)=>images.every(i=>i.complete && i.naturalWidth>0)")
             page.screenshot(path=str(OUT/f"catalog-{label}.png"),full_page=True)
+            page.get_by_role("button",name="Wyścigi",exact=True).click()
+            expect(page.locator(".card:visible")).to_have_count(1)
+            expect(page.locator(".card:visible h3")).to_have_text("Road Racer")
+            page.locator(".card[data-category='racing']").get_by_role("link",name="Zagraj",exact=True).click()
+            expect(page).to_have_title("Road Racer • Mazury")
+            expect(page.locator("#mouse")).to_be_visible()
+            expect(page.locator("canvas")).to_be_visible()
+            page.locator("[data-arcade-back]").click()
+            page.wait_for_url(base+"/")
+            expect(page.locator(".card:visible")).to_have_count(2)
             page.get_by_role("button",name="Sport",exact=True).click()
             expect(page.locator(".card:visible")).to_have_count(1)
             expect(page.locator(".card:visible h3")).to_have_text("Goal Atlas")

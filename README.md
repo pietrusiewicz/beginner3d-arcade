@@ -4,6 +4,7 @@ Katalog autorskich gier HTML/CSS/JavaScript powiązany marką z Beginner3D. Kod 
 
 ## Gry
 - **Goal Atlas**: [katalog gry](games/goal-atlas/). Następca Virsliga Maze 3D, bazujący na [oryginalnym projekcie](https://github.com/pietrusiewicz/virsliga-maze-3d) w wersji `83ca90200e35304b17ad71dd91f2a483de6741f9`. Grywalne rozgrywki to łotewska 3. līga (West), Virslīga i polska Ekstraklasa.
+- **Road Racer**: [katalog gry](games/road-racer/) — wirtualna próba czasu na trasie 1,43 km o geometrii OSM z Giżycka. Sterowanie klawiaturą, myszą i dotykiem; teren i grafika są autorską stylizacją. Zob. [źródła i licencje](games/road-racer/README.md).
 - Tech 2048 pozostaje w portfolio. Cloud Simulator pozostaje w swoim osobnym repozytorium.
 
 ## Uruchomienie lokalne
