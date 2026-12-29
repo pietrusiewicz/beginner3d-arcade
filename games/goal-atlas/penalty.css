@@ -121,3 +121,7 @@
 #pk-start-action:not([hidden]){position:absolute;z-index:8;top:17%;left:50%;transform:translateX(-50%);background:#d9bd87;color:#16221d;padding:12px 22px;border:2px solid #435749;border-radius:8px;font:inherit;font-weight:700;min-width:190px;cursor:pointer}#pk-start-action small{display:block;font-size:.73rem;font-weight:500;margin-top:3px}
 
 .open-play .pk-timing,.open-play .pk-meter{display:none}
+
+#penalties #pk-pass-target{display:block;width:100%;margin:0 0 7px;padding:4px 8px;font-size:12px;background:#1c2a22;color:#f4ecda;border-color:#435749;text-align:left}#pk-pass-target[hidden]{display:none!important}#pk-pass-target:disabled{opacity:.7}
+
+#penalties.passing-mode #pk-style{display:none}

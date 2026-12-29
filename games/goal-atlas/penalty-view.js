@@ -347,7 +347,7 @@ function penaltyView(canvas) {
     shirt(pos(0,hip),pos(.022*step,hip+.57,front?-.07:.05),kit,number,front);
   }
   function render(state) {
-    const {club,target,run,shot,flight,now,plan,approach,walk,walkBlend,heading=0,defender,opponent,passMode=false,incomingBall,ballOrigin=layout.origin}=state;
+    const {club,target,run,shot,flight,now,plan,approach,walk,walkBlend,heading=0,defender,opponent,passMode=false,passIndex=0,incomingBall,ballOrigin=layout.origin}=state;
     ctx.drawImage(scenery,0,0,w,h);
     const keeperTime=shot?(shot.kind==="pass"?(shot.follow?flight-shot.passDuration-shot.settle:-.2):flight):run*M.runTime-M.runTime;
     goalie(plan,keeperTime,run===0?.12*Math.sin(now*3):0);
@@ -355,13 +355,20 @@ function penaltyView(canvas) {
     shadow(ball.x,ball.z,.145);
     if(layout.kind==="open"){
       if(defender)fieldPlayer(defender,opponent||{primary:"#a6afb7",secondary:"#252321"},"4",now,"defender");
-      const follow=shot?.follow?Math.max(0,(flight-shot.passDuration)/Math.max(.22,shot.settle)):0;
-      fieldPlayer({x:layout.receiver.x-.19,z:layout.receiver.z-.32},club,"10",now,"receiver",follow);
-      const [rx,ry]=project([layout.receiver.x,0,layout.receiver.z]);
-      if(!shot&&passMode){
-        ctx.beginPath();ctx.ellipse(rx,ry,scale(layout.receiver.z)*.35,scale(layout.receiver.z)*.15,0,0,Math.PI*2);ctx.strokeStyle="#ffb4a5";ctx.lineWidth=3;ctx.stroke();
-        const [tx,ty]=project([layout.receiver.x,1.95,layout.receiver.z]);ctx.fillStyle="#ffefd7";ctx.font="700 12px Arial";ctx.textAlign="center";ctx.fillText("PASS",tx,ty);
-      }
+      const options=M.passOptions(layout);
+      options.forEach((option,i)=>{
+        const chosen=shot?.optionId===option.id, progress=chosen?M.clamp(flight/Math.max(.01,shot.runnerDuration||shot.passDuration),0,1):0;
+        const pos={x:option.position.x+(option.target.x-option.position.x)*progress,z:option.position.z+(option.target.z-option.position.z)*progress};
+        const follow=chosen&&shot?.follow?Math.max(0,(flight-shot.passDuration)/Math.max(.22,shot.settle)):0;
+        fieldPlayer({x:pos.x-.19,z:pos.z-.32},club,String(option.number),now,"receiver",follow);
+        if(!shot&&passMode){
+          const selected=i===passIndex,[rx,ry]=project([option.target.x,0,option.target.z]);
+          const [sx,sy]=project([ballOrigin.x,0,ballOrigin.z]);
+          ctx.save();ctx.setLineDash(selected?[8,5]:[3,7]);ctx.strokeStyle=selected?"#d9bd87":"#aab8a7";ctx.lineWidth=selected?3:1.5;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(rx,ry);ctx.stroke();ctx.restore();
+          ctx.beginPath();ctx.ellipse(rx,ry,scale(option.target.z)*.35,scale(option.target.z)*.15,0,0,Math.PI*2);ctx.strokeStyle=selected?"#d9bd87":"#aab8a7";ctx.lineWidth=selected?3:1.5;ctx.stroke();
+          const [tx,ty]=project([pos.x,2.1,pos.z]);ctx.fillStyle=selected?"#f4ecda":"#aab8a7";ctx.font="700 12px Arial";ctx.textAlign="center";ctx.fillText(option.label.toUpperCase()+" #"+option.number,tx,ty);
+        }
+      });
     }
     striker(club,run,flight,approach,walk,walkBlend,ballOrigin,heading,layout.kind==="open");
     if(!shot&&!passMode&&!incomingBall){
@@ -381,5 +388,5 @@ function penaltyView(canvas) {
       ring("#14243a",x+r*.78*Math.cos(angle),y+r*.78*Math.sin(angle),r*.21,5);
     }
   }
-  return {resize,render,groundAt:(x,y)=>{const rect=canvas.getBoundingClientRect();const s=Math.max(.5,(y-rect.top-horizon)/eye);return {x:cameraX+(x-rect.left-mid)/s,z:cameraZ+near*camera/s-camera};},targetAt:(x,y)=>M.aim((x-mid)/unit+cameraX,(base-y)/unit)};
+  return {resize,render,passAt:(x,y,options)=>{const rect=canvas.getBoundingClientRect();let best=-1,dist=Math.max(42,Math.min(w,h)*.08);options.forEach((o,i)=>{for(const pos of [o.position,o.target]){const pt=project([pos.x,pos===o.position ? .9 : 0,pos.z]);const d=Math.hypot(x-rect.left-pt[0],y-rect.top-pt[1]);if(d<dist){dist=d;best=i;}}});return best;},groundAt:(x,y)=>{const rect=canvas.getBoundingClientRect();const s=Math.max(.5,(y-rect.top-horizon)/eye);return {x:cameraX+(x-rect.left-mid)/s,z:cameraZ+near*camera/s-camera};},targetAt:(x,y)=>M.aim((x-mid)/unit+cameraX,(base-y)/unit)};
 }
