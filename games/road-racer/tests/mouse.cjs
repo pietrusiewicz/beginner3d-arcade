@@ -77,8 +77,8 @@ async function test(){
           maxLaneError=Math.max(maxLaneError,car.position.distanceTo(frame(s).at(x)))
           maxCameraX=Math.max(maxCameraX,Math.abs(car.position.clone().project(camera).x))
           const [mx,my]=mapPoint(car.position)
-          const nums=$('#mini-player').getAttribute('transform').match(/translate\\(([-.\\d]+) ([-.\\d]+)\\)/)
-          maxMapError=Math.max(maxMapError,Math.hypot(Number(nums[1])-mx,Number(nums[2])-my))
+          const translation=$('#mini-player').transform.baseVal.getItem(0).matrix
+          maxMapError=Math.max(maxMapError,Math.hypot(translation.e-mx,translation.f-my))
           nextCheck++
         }
       }
