@@ -1,21 +1,28 @@
-// node import.cjs map.json
-const fs = require('node:fs')
-const {elements} = JSON.parse(fs.readFileSync(process.argv[2]))
-const index = type => new Map(elements.filter(e=>e.type===type).map(e=>[e.id,e]))
-const ways=index('way'), nodes=index('node')
-const data={
-  source:'https://api.openstreetmap.org/api/0.6/map.json?bbox=21.742,54.023,21.762,54.033',
-  attribution:'© OpenStreetMap contributors, ODbL 1.0',
-  ways:[], points:[]
-}
-for(const id of [721314092,834604452,177595067]){
-  const w=ways.get(id)
-  if(!w?.tags.highway || (data.points.length && data.points.at(-1)[0]!==w.nodes[0]))
-    throw Error('Missing or disconnected way '+id)
-  data.ways.push([id,w.version,w.timestamp,w.nodes.length])
-  for(const key of w.nodes.slice(data.points.length?1:0)){
-    const {version,lon,lat}=nodes.get(key)
-    data.points.push([key,version,lon,lat])
+// node import.cjs map.json [gizycko|goldap|olecko]
+// Refresh only one known route; version/direction recorded in route definitions.
+const fs=require('node:fs')
+const file=__dirname+'/route.js'
+const existing=fs.readFileSync(file,'utf8')
+const end=existing.indexOf(';\nconst selectedRoute')
+if(end<0)throw Error('Missing routes data')
+const routes=JSON.parse(existing.slice('const routes = '.length,end))
+const id=process.argv[3]||'gizycko', route=routes.find(r=>r.id===id)
+if(!route)throw Error('Unknown route '+id)
+const {elements}=JSON.parse(fs.readFileSync(process.argv[2]))
+const index=type=>new Map(elements.filter(e=>e.type===type).map(e=>[e.id,e]))
+const ways=index('way'),nodes=index('node')
+const data={...route,ways:[],points:[]}
+for(const [wid] of route.ways){
+  const w=ways.get(wid)
+  if(!w?.tags.highway)throw Error('Missing road '+wid)
+  const chain=id==='goldap'?[...w.nodes].reverse():w.nodes
+  if(data.points.length&&data.points.at(-1)[0]!==chain[0])throw Error('Disconnected way '+wid)
+  data.ways.push([wid,w.version,w.timestamp,w.nodes.length])
+  for(const key of chain.slice(data.points.length?1:0)){
+    const n=nodes.get(key)
+    if(!n||!Number.isFinite(n.lon)||!Number.isFinite(n.lat))throw Error('Missing node '+key)
+    data.points.push([key,n.version,n.lon,n.lat])
   }
 }
-fs.writeFileSync(__dirname+'/route.js','const route = '+JSON.stringify(data,null,2)+';\n')
+Object.assign(route,data)
+fs.writeFileSync(file,'const routes = '+JSON.stringify(routes,null,2)+existing.slice(end))
