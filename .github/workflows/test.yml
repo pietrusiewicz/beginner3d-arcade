@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/*.test.cjs games/virsliga/tests/*.test.js
+      - run: node --test tests/*.test.cjs games/goal-atlas/tests/*.test.js
       - run: node --check assets/catalog.js
       - uses: actions/setup-python@v5
         with:

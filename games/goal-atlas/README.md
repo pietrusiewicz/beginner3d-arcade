@@ -1,4 +1,6 @@
-# Virsliga Maze 3D
+# Goal Atlas
+
+Formerly Virsliga Maze 3D. A player-career football game expanding from the original Latvian football campaign. The current playable season is the Latvian regional league; additional countries and competitions are planned, not implemented. The Original Maze mode and Erasmus+ project history remain preserved.
 
 A first-person 3D maze game built with plain HTML, CSS, and JavaScript. This project is a customized raycasting game with a Virsliga theme, inspired by Latvia's top football league.
 

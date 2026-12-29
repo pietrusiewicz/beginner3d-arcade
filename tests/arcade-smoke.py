@@ -24,18 +24,18 @@ try:
             page.screenshot(path=str(OUT/f"catalog-{label}.png"),full_page=True)
             page.get_by_role("button",name="Sport",exact=True).click()
             expect(page.locator(".card:visible")).to_have_count(1)
-            expect(page.locator(".card:visible h3")).to_have_text("Virsliga Maze 3D")
+            expect(page.locator(".card:visible h3")).to_have_text("Goal Atlas")
             page.get_by_role("button",name="Wszystkie",exact=True).click()
-            page.locator("#game-search").fill("virsliga")
+            page.locator("#game-search").fill("goal")
             expect(page.locator(".card:visible")).to_have_count(1)
             page.locator("#game-search").fill("unavailable")
             expect(page.locator("#no-games")).to_be_visible()
             page.locator("#game-search").fill("")
             page.locator(".card[data-category='sport']").get_by_role("link",name="Zagraj",exact=True).click()
-            expect(page).to_have_title("Virsliga Maze 3D")
+            expect(page).to_have_title("Goal Atlas")
             expect(page.get_by_role("link",name="Career",exact=True)).to_be_visible()
             page.get_by_role("link",name="Career",exact=True).click()
-            assert "/games/virsliga/career.html" in page.url
+            assert "/games/goal-atlas/career.html" in page.url
             expect(page.locator("body")).to_be_visible()
             assert not errors, errors
             page.close()
