@@ -363,8 +363,6 @@ function penaltyView(canvas) {
         fieldPlayer({x:pos.x-.19,z:pos.z-.32},club,String(option.number),now,"receiver",follow);
         if(!shot&&passMode){
           const selected=i===passIndex,[rx,ry]=project([option.target.x,0,option.target.z]);
-          const [sx,sy]=project([ballOrigin.x,0,ballOrigin.z]);
-          ctx.save();ctx.setLineDash(selected?[8,5]:[3,7]);ctx.strokeStyle=selected?"#d9bd87":"#aab8a7";ctx.lineWidth=selected?3:1.5;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(rx,ry);ctx.stroke();ctx.restore();
           ctx.beginPath();ctx.ellipse(rx,ry,scale(option.target.z)*.35,scale(option.target.z)*.15,0,0,Math.PI*2);ctx.strokeStyle=selected?"#d9bd87":"#aab8a7";ctx.lineWidth=selected?3:1.5;ctx.stroke();
           const [tx,ty]=project([pos.x,2.1,pos.z]);ctx.fillStyle=selected?"#f4ecda":"#aab8a7";ctx.font="700 12px Arial";ctx.textAlign="center";ctx.fillText(option.label.toUpperCase()+" #"+option.number,tx,ty);
         }
