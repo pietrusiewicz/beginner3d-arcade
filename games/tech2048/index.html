@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tech 2048 | Beginner3D Arcade</title><link rel="icon" href="../../assets/favicon.svg"><link rel="stylesheet" href="../../assets/arcade.css"><link rel="stylesheet" href="game.css"><script defer src="game.js"></script></head>
+<body><header class="topbar"><a class="brand" href="../../">Beginner3D <span>Arcade</span></a><a href="../../">Wróć do katalogu</a></header><main class="game-shell"><div class="eyebrow">Gra logiczna</div><h1>Tech 2048</h1><section class="tech-game" id="tech2048" aria-label="Tech 2048">
+            <div class="game-stats">
+              <div>Wynik <strong data-game-score>0</strong></div>
+              <div>Rekord <strong data-game-best>0</strong></div>
+              <button type="button" data-game-reset>Nowa gra</button>
+            </div>
+            <p class="game-rule" id="tech2048-help">Łącz technologie. Strzałki, WASD lub przesunięcie palcem.</p>
+            <div class="game-board" data-game-board tabindex="0" role="group" aria-label="Plansza 2048" aria-describedby="tech2048-help"></div>
+            <div class="game-bottom">
+              <p data-game-status role="status">Rozpocznij od dowolnego ruchu.</p>
+              <div class="game-controls" aria-label="Kierunki ruchu" role="group">
+                <button type="button" data-game-direction="left" aria-label="W lewo">←</button>
+                <button type="button" data-game-direction="up" aria-label="W górę">↑</button>
+                <button type="button" data-game-direction="down" aria-label="W dół">↓</button>
+                <button type="button" data-game-direction="right" aria-label="W prawo">→</button>
+              </div>
+            </div>
+          </section></main><footer>Beginner3D Arcade</footer></body></html>

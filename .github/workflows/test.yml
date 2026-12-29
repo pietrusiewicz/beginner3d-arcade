@@ -1,0 +1,27 @@
+name: Arcade tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test games/virsliga/tests/*.test.js games/tech2048/tests/*.test.cjs
+      - run: node --check assets/catalog.js && node --check games/tech2048/game.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/arcade-smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-screenshots
+          path: screenshots/
+          if-no-files-found: error
