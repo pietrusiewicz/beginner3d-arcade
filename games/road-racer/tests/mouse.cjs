@@ -23,6 +23,12 @@ async function test(){
     assert(await page.evaluate(()=>steer===0&&pedals===1))
     await mouse.move(1000,410,{steps:4})
     await page.waitForFunction(()=>steer>.12&&x>.05)
+    assert(await page.evaluate(()=>{
+      const cluster=$('.speed-stack').getBoundingClientRect()
+      return !$('#meter')&&cluster.right>innerWidth*.95&&cluster.bottom>innerHeight*.9
+        &&cluster.left>$('#track').getBoundingClientRect().right
+        &&$('#minimap').getBoundingClientRect().right<$('#track').getBoundingClientRect().left
+    }))
     await capture('mouse-race')
     const rightOffset=await page.evaluate(()=>x)
     await mouse.move(680,410,{steps:3})

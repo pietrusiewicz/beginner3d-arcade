@@ -31,7 +31,7 @@ async function test(){
    await page.waitForFunction(()=>v>3)
    const startAudio=await page.evaluate(()=>{
     const analyser=engine.context.createAnalyser();analyser.fftSize=2048
-    engine.master.connect(analyser);window.testAnalyser=analyser
+    engine.output.connect(analyser);window.testAnalyser=analyser
     return {gain:engine.master.gain.value,firing:engine.osc.frequency.value}
    })
    assert(startAudio.gain>0&&startAudio.firing>30)
@@ -53,13 +53,14 @@ async function test(){
    const result=await page.evaluate(()=>{
     const report={id:route.id,lengthM,map:mapPath,ways:route.ways,maxDrift:0,gears:[],shiftDrop:false}
     keys.add('KeyW');x=1.1
-    let prior=gear,priorRpm=rpm
+    let prior=gear,priorRpm=rpm,shift=null
     for(let i=0;i<18000&&state==='drive';i++){
      step(.01)
      report.maxDrift=Math.max(report.maxDrift,Math.abs(x-1.1))
-     if(gear!==prior){report.gears.push(gear);prior=gear;if(rpm<priorRpm)report.shiftDrop=true}
+     if(gear!==prior){report.gears.push(gear);prior=gear;shift={from:priorRpm,until:i+50}}
+     if(shift&&i<shift.until&&shift.from-rpm>250)report.shiftDrop=true
      priorRpm=rpm
-     if(i===200){draw();report.mapProgress=parseFloat($('#mini-progress').getAttribute('stroke-dasharray'))}
+     if(i===500){draw();report.mapProgress=parseFloat($('#mini-progress').getAttribute('stroke-dasharray'))}
     }
     return {...report,state,s,best,t,active:engine.active,key:route.recordKey}
    })
