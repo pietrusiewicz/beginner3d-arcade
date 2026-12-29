@@ -63,7 +63,9 @@ try:
             expect(page.locator("[data-arcade-back]")).to_have_attribute("href","../../")
             expect(page.locator("#arcade-xp")).to_have_text("0 XP")
             assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") == "rgb(22, 34, 29)"
-            assert "stadium-surroundings.svg" in page.locator(".career-bg").evaluate("(el)=>getComputedStyle(el).backgroundImage")
+            assert "data:image/svg+xml" in page.locator(".career-bg").evaluate("(el)=>getComputedStyle(el).backgroundImage")
+            expect(page.locator(".career-bg")).to_have_attribute("data-scene-kind","municipal")
+            latvia_scene=page.locator(".career-bg").evaluate("(el)=>getComputedStyle(el).backgroundImage")
             assert page.request.get(base+"/games/goal-atlas/assets/stadium-surroundings.svg").ok
             assert page.locator("#player-profile").evaluate("(el)=>getComputedStyle(el).backgroundColor") == "rgb(36, 52, 43)"
             page.get_by_role("tab",name="My Player",exact=True).click()
@@ -88,7 +90,10 @@ try:
             expect(page.locator("#career-date")).to_contain_text("1 July 2026")
             expect(page.locator("#travel-type")).to_have_text("AWAY")
             expect(page.locator("#travel-map")).to_have_attribute("data-country","PL")
-            expect(page.locator("#travel-outline")).to_have_attribute("d","")
+            assert len(page.locator("#travel-outline").get_attribute("d"))>500
+            expect(page.locator(".map-route")).to_have_count(1)
+            expect(page.locator(".career-bg")).to_have_attribute("data-scene-kind","urban")
+            assert page.locator(".career-bg").evaluate("(el)=>getComputedStyle(el).backgroundImage") != latvia_scene
             expect(page.locator("#travel-note")).to_contain_text("Poland")
             expect(page.locator("#travel-detail")).to_contain_text("Wrocław")
             page.get_by_role("tab",name="Hub",exact=True).click()
