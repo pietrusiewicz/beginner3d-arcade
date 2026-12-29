@@ -45,6 +45,8 @@ try:
             expect(page.locator("[data-arcade-back]")).to_have_attribute("href","../../")
             expect(page.locator("#arcade-xp")).to_have_text("0 XP")
             assert page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor") == "rgb(22, 34, 29)"
+            assert "stadium-surroundings.svg" in page.locator(".career-bg").evaluate("(el)=>getComputedStyle(el).backgroundImage")
+            assert page.request.get(base+"/games/goal-atlas/assets/stadium-surroundings.svg").ok
             assert page.locator("#player-profile").evaluate("(el)=>getComputedStyle(el).backgroundColor") == "rgb(36, 52, 43)"
             page.get_by_role("tab",name="Training",exact=True).click()
             page.locator("#record-training").click()
