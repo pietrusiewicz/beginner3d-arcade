@@ -44,7 +44,7 @@
   function resumeAction(){
     if(phase!=="waiting")return;
     startAction.hidden=true;start=last=seconds();
-    if(layout.kind==="open"){phase="receive";get("feedback").textContent=layout.scenario==="cross"?"Incoming cross - aim and hold to shoot":"Receiving pass";}
+    if(layout.kind==="open"){phase="receive";if(layout.scenario==="cross"){careerControls(true);get("pass").disabled=true;get("guide").textContent="Aim and hold to strike as the cross arrives.";}get("feedback").textContent=layout.scenario==="cross"?"Incoming cross":"Receiving pass";}
     else ready();
     pitch.focus({preventScroll:true});
   }
@@ -165,7 +165,7 @@
     opener.focus();
   }
   function press(id){
-    if(phase==="receive"&&layout.scenario==="cross"&&!preCharge){preCharge={id,start:seconds(),released:null};return;}
+    if(phase==="receive"&&layout.scenario==="cross"&&!preCharge){preCharge={id,start:seconds(),released:null};get("guide").textContent="Release to strike on arrival";return;}
     if(phase!=="ready") return;
     input=id;
     accuracy=layout.kind==="open"?0:M.timing(seconds()-start);
@@ -353,7 +353,7 @@
   pitch.oncontextmenu=e=>{if(layout.kind==="open"&&phase!=="off")e.preventDefault();};
 
   shoot.onpointerdown=e=>{
-    if(e.button!==0 || phase!=="ready" || (mouseMode && e.pointerType==="mouse")) return;
+    if(e.button!==0 || !(phase==="ready"||(phase==="receive"&&layout.scenario==="cross")) || (mouseMode && e.pointerType==="mouse")) return;
     e.preventDefault();
     shoot.setPointerCapture(e.pointerId);
     press(e.pointerId);

@@ -109,6 +109,8 @@
     const p=clamp(strength,0,1),chip=style==="panenka",x=target.x;
     const y=Math.max(.11,target.y+Math.max(0,(p-.88)/.12)*.48-(p<.22?(.22-p)*2:0));
     const travel=Math.hypot(11-from.z,x-from.x),duration=travel/(chip?7+10*p:10+23*p);
+    const reach=2+54*p;
+    if(p<.25&&reach<travel){const t=reach/travel;return {x:from.x+(x-from.x)*t,y:.11,duration:Math.max(.15,reach/(6+12*p)),result:"Miss",plan:{side:0,high:false,react:.18},style:"normal",from:{...from},toZ:from.z+(11-from.z)*t,defender,short:true};}
     const plan={side:Math.abs(x)<.55?0:Math.sign(x),high:y>1.3,react:.18};
     const k=keeper(plan,duration),dx=k.handsX-k.x,dy=k.handsY-k.y;
     const along=clamp(((x-k.x)*dx+(y-k.y)*dy)/(dx*dx+dy*dy),-.67,1);
@@ -137,6 +139,7 @@
     return {kind:"pass",from,to,receiver:to,passDuration:full,duration:full+settle+follow.duration,settle,follow,result:follow.result==="Goal"?"Assist":"Pass completed",plan:follow.plan,defender};
   }
   function ball(shot, seconds) {
+    if(shot.short){const u=clamp(seconds/shot.duration,0,1),t=1-(1-u)*(1-u);return {x:shot.from.x+(shot.x-shot.from.x)*t,z:shot.from.z+(shot.toZ-shot.from.z)*t,y:.11+.08*Math.sin(u*Math.PI)};}
     if(shot.result==="Tackled")return {x:shot.defender.x,z:shot.defender.z,y:.11};
     if(shot.kind==="pass"){
       if(shot.follow&&seconds>=shot.passDuration+shot.settle)return ball(shot.follow,seconds-shot.passDuration-shot.settle);

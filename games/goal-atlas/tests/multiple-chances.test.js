@@ -16,4 +16,5 @@ test("open shot is deterministic, uses actual position and delayed keeper",()=>{
  assert.deepEqual(a,b);assert.deepEqual(a.from,from);assert.equal(a.plan.react,.18);assert(P.contactTime<P.runTime);
  assert.equal(P.openShot(P.aim(4,2.4),.7,from).result,"Miss");
  assert.notEqual(P.openShot(P.aim(0,.8),.6,from).result,"Goal");
+ const weak=P.openShot(P.aim(2.8,1.8),.03,from);assert.equal(weak.result,"Miss");assert(weak.toZ<11);assert.deepEqual(P.ball(weak,weak.duration+1),P.ball(weak,weak.duration));
 });
