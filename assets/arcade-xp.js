@@ -6,7 +6,7 @@
     root.ArcadeXP=api;
     function update(){
       const node=document.getElementById("arcade-xp");
-      if(node) node.textContent=api.readXP(root.localStorage)+" XP";
+      if(node){let value=0;try{value=api.readXP(root.localStorage);}catch{}node.textContent=value+" XP";}
     }
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",update);
     else update();
