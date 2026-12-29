@@ -83,16 +83,26 @@ async function test(){
     await capture('race')
     await page.setViewportSize({width:390,height:844})
     await page.waitForFunction(()=>camera.aspect<1)
-    const mobileHUD=await page.evaluate(()=>{
-      const needle=$('#tachometer').getBoundingClientRect()
-      const map=$('#minimap').getBoundingClientRect()
-      const touch=$('#touch').getBoundingClientRect()
-      const buttons=[...$('#race-hud').querySelectorAll('button')].map(e=>e.getBoundingClientRect())
-      return {within:needle.left>=0&&needle.right<=innerWidth&&needle.top>=0&&needle.bottom<touch.top,
-        separated:needle.right<map.left, buttons:buttons.every(b=>b.right<=innerWidth)}
-    })
-    assert(mobileHUD.within&&mobileHUD.separated&&mobileHUD.buttons)
+    async function checkLayout(){
+      const mobileHUD=await page.evaluate(()=>{
+        const needle=$('.speed-stack').getBoundingClientRect()
+        const map=$('#minimap').getBoundingClientRect()
+        const touch=$('#touch').getBoundingClientRect()
+        const buttons=[...$('#race-hud').querySelectorAll('button')].map(e=>e.getBoundingClientRect())
+        return {within:needle.left>=0&&needle.right<=innerWidth&&needle.top>=0&&needle.bottom<touch.top,
+          separated:needle.top>map.bottom||needle.left>map.right,
+          right:needle.right>innerWidth*.95&&touch.top-needle.bottom<25,
+          buttons:buttons.every(b=>b.right<=innerWidth&&b.bottom<needle.top)}
+      })
+      assert(mobileHUD.within&&mobileHUD.separated&&mobileHUD.right&&mobileHUD.buttons)
+    }
+    await checkLayout()
     await capture('mobile')
+    await page.setViewportSize({width:844,height:390})
+    await page.waitForFunction(()=>camera.aspect>2)
+    await checkLayout()
+    await capture('landscape')
+    await page.setViewportSize({width:390,height:844})
     await page.reload()
     assert.equal(await page.evaluate(()=>best),result.best)
     await page.tap('#go')

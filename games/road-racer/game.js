@@ -211,7 +211,6 @@ function steering(dt){
 function menu(mode){
   state=mode;keys.clear();releaseMouse()
   engine.setActive(mode==='drive')
-  $('#meter').hidden=!drivingMouse()
   $('#minimap').hidden=mode!=='drive'
   $('aside').hidden=mode==='drive'
   $('#race-hud').hidden=$('#touch').hidden=mode!=='drive'
@@ -289,7 +288,6 @@ function draw(){
   }
   stopLight.material.emissive.setHex(braking()?0xff3820:0)
   for(const lamp of lamps)lamp.material.emissive.setHex(braking()?0xff4924:0x460d08)
-  if(drivingMouse())$('#meter i').style.left=(50+steer*48)+'%'
   const intro=state==='menu'
   if(intro){
     chaseOffset=null

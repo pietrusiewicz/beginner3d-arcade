@@ -25,21 +25,20 @@ footer{bottom:1.6%;font-size:11px;text-shadow:0 1px 3px #000}a{color:white}
 #sound-indicator{pointer-events:auto}
 @media(max-height:500px){.route-tools,.sound-controls{margin-top:4px}aside{overflow:auto;justify-content:flex-start}.arcade-return{margin-bottom:4px}}
 
-#race-hud,footer,#touch,#meter{pointer-events:none}
+#race-hud,footer,#touch{pointer-events:none}
 button,a{pointer-events:auto}
 nav{display:flex;gap:5px;margin:12px 0 0}
 nav button{font-size:14px;padding:8px 13px}
 nav button[aria-pressed=true]{border-color:#d2ff48;color:#d2ff48;background:#203737}
-#meter{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);background:#102239e6;border-radius:12px;padding:10px 20px;text-align:center}
-#meter div{margin:9px 0 4px;height:4px;background:linear-gradient(90deg,#8191a6 46%,white 46% 54%,#8191a6 54%);border-radius:4px}
-#meter i{position:relative;display:block;width:12px;height:12px;top:-4px;left:50%;transform:translateX(-50%);background:#d2ff48;border-radius:50%}
-@media(pointer:coarse),(max-width:760px){#meter{bottom:22%}}
 @media(max-height:540px){aside{padding:3vw}h1 br{display:none}nav{margin-top:4px}h1{font-size:40px}p{line-height:1.35}}
 @media(max-height:330px){h1,#record{display:none}}
 .arcade-return{display:inline-block;margin-bottom:12px;font-size:14px;text-decoration:none;color:#f4ecda}.arcade-return:focus-visible{outline:2px solid #d9bd87;outline-offset:3px}
-.speed-stack{width:128px;display:grid;gap:4px;flex-shrink:0}
-.speed-stack section{white-space:nowrap;background:#253429;border:1px solid #53644f;border-radius:4px;padding:8px 10px;font-size:clamp(23px,3vw,34px);color:#f4ecda}
-#transmission{padding:5px 7px;background:#253429;border:1px solid #53644f;border-radius:4px;font:700 12px system-ui;color:#f4ecda}
+.speed-stack{position:fixed;right:3%;bottom:max(5vh,30px);width:144px;display:grid;background:#253429;border:1px solid #53644f;border-radius:10px;color:#f4ecda;padding:5px 7px}
+@media(pointer:coarse),(max-width:760px){.speed-stack{bottom:calc(8vh + 82px);width:112px}}
+
+.speed-stack section{order:1;white-space:nowrap;background:transparent;padding:4px 0 0;text-align:center;font-size:clamp(23px,2.5vw,34px)}
+.speed-stack small{font-size:10px;letter-spacing:.06em}
+#transmission{font:700 12px system-ui}
 #transmission .gear-row{display:flex;justify-content:space-between;align-items:center;gap:6px;white-space:nowrap;padding-inline:5px}
 #gear{font-size:24px;line-height:1;color:#d9bd87;font-variant-numeric:tabular-nums}
 #tachometer{display:block;width:100%;height:auto;max-height:124px}
@@ -50,8 +49,25 @@ nav button[aria-pressed=true]{border-color:#d2ff48;color:#d2ff48;background:#203
 #minimap .route-line{fill:none;stroke:#9aaebf;stroke-width:3.7;stroke-linecap:round;stroke-linejoin:round}
 #minimap .route-progress{stroke:#d2ff48;stroke-width:3.4;fill:none;stroke-linecap:round}
 #minimap .map-label{fill:#fff;font-size:10px;font-weight:700}
-@media(max-width:760px){#race-hud{align-items:flex-start}#track{min-width:0;padding-top:8px}.speed-stack{width:94px}#transmission{padding:4px 5px}#gear{font-size:20px}#minimap{top:calc(4% + 107px);width:105px}#minimap svg{max-height:20vh}}
-@media(max-height:500px){#minimap{top:calc(4% + 86px);width:96px}#minimap svg{max-height:26vh}#transmission{padding:3px 4px}.speed-stack{width:100px}#tachometer{max-height:86px}.rpm-readout{font-size:9px}}
+@media(max-width:760px){#race-hud{align-items:flex-start}#track{min-width:0;padding-top:8px}.speed-stack{width:clamp(84px,23vw,106px);padding:4px}.speed-stack section{font-size:20px}#gear{font-size:20px}#minimap{top:calc(4% + 107px);width:105px}#minimap svg{max-height:20vh}}
+@media(max-height:650px){
+  #minimap{left:3%;right:auto;top:calc(4% + 80px);width:96px}
+  #minimap svg{max-height:26vh}
+  .speed-stack{width:102px;padding:4px}
+  .speed-stack section{font-size:21px}
+  #gear{font-size:18px}
+  #tachometer{max-height:86px}
+  .rpm-readout{font-size:9px}
+}
+@media(max-height:420px){
+  #minimap{top:calc(4% + 66px)}
+  #touch button{padding-block:12px}
+  .speed-stack{width:92px}
+  #tachometer{max-height:23vh}
+}
+@media(max-height:420px) and (pointer:coarse), (max-height:420px) and (max-width:760px){
+  .speed-stack{bottom:calc(8vh + 62px)}
+}
 
 /* Same matte Arcade identity as catalog/Goal Atlas; never covers driving HUD. */
 .arcade-topbar{position:absolute;inset:0 0 auto;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:12px max(24px,calc((100vw - 1300px)/2));min-height:60px;background:#1b2b23;color:#f4ecda;border-bottom:1px solid #435749;font:650 16px system-ui}
@@ -71,12 +87,11 @@ aside{top:60px;bottom:25px;padding-top:2vh;padding-bottom:2vh;overflow:auto;min-
 <div id="track"><small id="distance"></small><progress value="0" max="1"></progress></div>
 <section id="time"></section><button id="sound-indicator" aria-label="Wycisz silnik">♪</button><button id="pause" aria-label="Pauza">Ⅱ</button></header>
 <div id="minimap" hidden aria-label="Mapa trasy - północ u góry"><small>TRASA / N ↑</small><svg viewBox="0 0 144 192" role="img" aria-labelledby="mini-title"><title id="mini-title">Trasa przejazdu ul. Stanisława Moniuszki</title><path id="mini-track" class="route-line"/><path id="mini-progress" class="route-progress" pathLength="1" stroke-dasharray="0 1"/><g id="mini-start"><circle r="4" fill="#e6edf2" stroke="#102239" stroke-width="1"/></g><g id="mini-finish"><rect x="-4" y="-4" width="8" height="8" fill="#fff"/><path d="M-4-4H0V0H-4ZM0 0H4V4H0Z" fill="#102239"/></g><g id="mini-player"><circle r="6" fill="#102239" stroke="#d2ff48" stroke-width="2"/><path d="M0-8 3.2 2 0 0-3.2 2Z" fill="#d2ff48"/></g></svg></div>
-<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyS">STOP</button><button data-key="KeyW"><b>GAZ</b></button></div></div>
-<div id="meter" hidden><small>Mysz · LPM gaz · PPM hamulec</small><div><i></i></div></div>
+<div id="touch" hidden><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button></div><div><button data-key="KeyS" aria-label="Hamulec">▼</button><button data-key="KeyW" aria-label="Gaz"><b>▲</b></button></div></div>
 <header id="arcade-header" class="arcade-topbar"><a class="arcade-back" data-arcade-back href="../../" aria-label="Wróć do Arcade">← Arcade</a><div class="arcade-center">Road <span>Racer</span></div><div class="xp-badge" title="5 XP za ukończenie trasy i 5 XP za osiągnięcie celu czasowego. Każda nagroda tylko raz."><span aria-hidden="true">✦</span><strong id="arcade-xp" aria-live="polite">0 XP</strong></div></header>
 <aside><small id="route-city">Mazury · Giżycko</small>
 <h1>ROAD<br><em>RACER</em></h1>
 <div class="route-tools"><label for="route-select">TRASA</label><select id="route-select"></select></div><div class="sound-controls"><button id="sound-mute" aria-pressed="false">Wycisz silnik</button><label for="sound-volume">Głośność</label><input id="sound-volume" type="range" min="0" max="100" value="55"></div><nav aria-label="Sterowanie"><button id="keyboard" aria-pressed="true">Klawiatura / dotyk</button><button id="mouse" aria-pressed="false">Mysz</button></nav><p></p><small id="record"></small><small id="xp-goal"></small>
 <div><button id="go">Start &nbsp; ▶</button> <button id="reset" hidden>Od nowa</button></div></aside>
 <footer><span>BEGINNER3D &nbsp; / &nbsp; Wirtualna próba czasu</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a></footer>
-<script src="../../assets/arcade-xp.js?v=racer-1"></script><script src="vendor/three.min.js"></script><script src="route.js?v=routes-2"></script><script src="world.js?v=lane-map-1"></script><script src="engine-audio.js?v=1"></script><script src="game.js?v=coupe-tach-1"></script></body></html>
+<script src="../../assets/arcade-xp.js?v=racer-1"></script><script src="vendor/three.min.js"></script><script src="route.js?v=routes-2"></script><script src="world.js?v=lane-map-1"></script><script src="engine-audio.js?v=1"></script><script src="game.js?v=coupe-hud-2"></script></body></html>
