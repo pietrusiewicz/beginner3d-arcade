@@ -60,5 +60,31 @@ body{background:#16221d;isolation:isolate}.card{background:#24342b}.travel{backg
 @media(max-width:780px){.dash{grid-template-columns:minmax(0,1fr)}.player-avatar svg{height:210px}.topbar .career-nav{max-width:100%}}
 
 /* Goal Atlas stadium district - original vector landscape, shared Arcade palette. */
-.career-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background: url("assets/stadium-surroundings.svg") center bottom / cover no-repeat;opacity:.94}
+.career-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background: url("assets/stadium-surroundings.svg?v=club-choice-1") center bottom / cover no-repeat;opacity:.94}
 @media(max-width:780px){.career-bg{background-position:66% bottom;opacity:.86}}
+
+/* Explicit club selection, matte setup dialog, and a reversible landscape view. */
+.club-picker .club-label{color:var(--gold);font-size:10px;font-weight:750;letter-spacing:1px;text-transform:uppercase;text-align:left}
+#career-club-name{display:block;color:var(--ink);font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.club-picker small{font-size:11px;color:var(--muted)}
+#career-setup{width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #718477;border-radius:6px;padding:24px;color:var(--ink);background:#24342b;box-shadow:none}
+#career-setup::backdrop{background:#16221db8}
+#career-setup form{display:grid;gap:12px}
+#career-setup h1{font-size:26px;margin:0;line-height:1.1}
+#career-setup p{margin:0}
+#career-setup label{font-size:12px;font-weight:750;color:var(--gold)}
+#career-setup select{width:100%;padding:11px 9px;border:1px solid #65786b;border-radius:4px;color:var(--ink);background:#16221d;font:inherit;min-width:0}
+#career-setup select:disabled{opacity:.82}
+#career-setup select:focus-visible,#surroundings-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.setup-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.setup-actions button{min-height:42px}
+#setup-error:empty{display:none}
+#surroundings-toggle{white-space:nowrap;min-height:34px;border-color:#536b5e;background:#24342b;color:#e3c999}
+#surroundings-toggle[aria-pressed=true]{background:#d9bd87;color:#16221d;border-color:#d9bd87}
+.surroundings-mode .shell{display:none!important}
+.surroundings-mode .career-bg{top:var(--scenery-top,70px);background-size:contain;background-position:center;opacity:1;background-color:#16221d}
+@media(max-width:680px){
+ #career-setup{padding:18px}
+ .header-tools{justify-content:flex-end;max-width:100%}
+ #surroundings-toggle{font-size:10px;min-height:28px;padding:5px 7px}
+}

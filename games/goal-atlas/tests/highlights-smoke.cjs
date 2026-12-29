@@ -18,6 +18,7 @@ const server=http.createServer((req,res)=>{
   const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("virsliga-career-v1")));
   await page.goto(origin+"/index.html");await page.waitForURL(/career\.html/);assert(await page.locator(".online-soon").isDisabled());await page.screenshot({path:"screenshots/simple-menu-"+device+".png"});
   await page.selectOption("#career-club","goldingen");
+  if(await page.locator("#start-career").isVisible()) await page.click("#start-career");
   await page.click("#advance-fixture");await page.click("#play-highlight");
   await page.waitForSelector("#penalties.active");assert.equal((await read()).results.r1m1,undefined);
   await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);assert.equal((await read()).pending,null);assert.equal(Object.keys((await read()).results).length,0);
