@@ -12,8 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/*.test.cjs games/virsliga/tests/*.test.js games/tech2048/tests/*.test.cjs
-      - run: node --check assets/catalog.js && node --check games/tech2048/game.js
+      - run: node --test tests/*.test.cjs games/strikertrail/tests/*.test.js
+      - run: node --check assets/catalog.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
