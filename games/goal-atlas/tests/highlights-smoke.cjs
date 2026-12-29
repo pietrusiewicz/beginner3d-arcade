@@ -32,6 +32,9 @@ const server=http.createServer((req,res)=>{
   await page.screenshot({path:"screenshots/receiving-"+device+".png"});
   await page.waitForSelector("#penalties[data-match-phase=ready][data-chance-kind=open]");
   assert(await page.locator("#pk-pass").isVisible());assert.match(await page.locator("#pk-match-label").innerText(),/Open-play/i);
+  await page.waitForFunction(()=>document.querySelector("#penalties").dataset.ballZ);
+  const before=Number(await page.getAttribute("#penalties","data-ball-z"));
+  if(mobile){const b=await page.locator("#pk-movement [data-move=KeyS]").boundingBox();const cdp=await page.context().newCDPSession(page);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});await page.waitForFunction(z=>Number(document.querySelector("#penalties").dataset.ballZ)<z-.25,before);await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}else{await page.keyboard.down("KeyS");await page.waitForFunction(z=>Number(document.querySelector("#penalties").dataset.ballZ)<z-.25,before);await page.keyboard.up("KeyS");}
   await page.screenshot({path:"screenshots/highlight-"+device+".png"});
   if(mobile){
    const cdp=await page.context().newCDPSession(page),box=await page.locator("#pk-shoot").boundingBox(),finger={x:box.x+box.width/2,y:box.y+box.height/2};
@@ -49,7 +52,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(Object.keys((await read()).results).length,0); // do not credit until save
   await page.click("#pk-back");await page.waitForURL(/career\.html(?:#.*)?$/);const saved=await read();
   assert.equal(Object.keys(saved.results).length,2);assert.equal(Object.keys(saved.highlights).length,1);assert.equal(saved.pending,null);
-  const result=Object.values(saved.highlights)[0];assert((mobile?["Goal","Miss","Saved","Blocked"]:["Assist","Pass completed","Intercepted","Missed pass"]).includes(result));
+  const result=Object.values(saved.highlights)[0];assert((mobile?["Goal","Miss","Saved","Blocked","Tackled"]:["Assist","Pass completed","Intercepted","Missed pass","Tackled"]).includes(result));
   assert.match(await page.textContent("#season-progress"),/1 \/ 10/);
   await page.goto(highlightUrl);await page.waitForURL(/career\.html(?:#.*)?$/);assert.deepEqual(await read(),saved);
   await page.reload();assert.deepEqual(await read(),saved);
