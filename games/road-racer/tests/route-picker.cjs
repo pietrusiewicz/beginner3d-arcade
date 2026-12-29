@@ -10,7 +10,7 @@ async function test(){
   await page.goto(pathToFileURL(__dirname+'/../index.html').href)
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-02-goldap','40.25'))
-  const open=()=>page.click('#route-map-open')
+  const open=async()=>{await page.click('#route-map-open');await page.click('#rr-preset-tab')}
   const marker=id=>page.locator('.rr-city-marker[data-route="'+id+'"]')
   const dialog=page.locator('#route-map-picker')
   await open();assert(await dialog.isVisible())

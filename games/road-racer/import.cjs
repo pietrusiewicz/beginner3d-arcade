@@ -3,7 +3,7 @@
 const fs=require('node:fs')
 const file=__dirname+'/route.js'
 const existing=fs.readFileSync(file,'utf8')
-const end=existing.indexOf(';\nconst selectedRoute')
+const end=existing.indexOf(';\nconst routeParams')
 if(end<0)throw Error('Missing routes data')
 const routes=JSON.parse(existing.slice('const routes = '.length,end))
 const id=process.argv[3]||'gizycko', route=routes.find(r=>r.id===id)

@@ -54,11 +54,18 @@ $('#sound-indicator').onclick=toggleSound
 $('#sound-volume').oninput=e=>{engine.setVolume(Number(e.target.value)/100)}
 const selector=$('#route-select')
 for(const item of routes){const option=document.createElement('option');option.value=item.id;option.textContent=item.city+' · '+item.name;selector.append(option)}
+if(route.custom){const option=document.createElement("option");option.value=route.id;option.textContent=route.city+" · "+route.name;selector.append(option)}
 selector.value=route.id
-selector.onchange=()=>{
- if(state==='pause'&&!window.confirm('Zmiana trasy zakończy obecną próbę. Wybrać nową trasę?')){selector.value=route.id;return}
- const url=new URL(location.href);url.searchParams.set('route',selector.value);location.assign(url.href)
+function requestRouteChange(id,from,to){
+ if(id===route.id&&(id!=='custom'||from===route.start&&to===route.finish))return false
+ if(state==='drive')return false
+ if(state==='pause'&&!window.confirm('Zmiana trasy zakończy obecną próbę. Wybrać nową trasę?'))return false
+ const url=new URL(location.href);url.searchParams.set('route',id)
+ if(id==='custom'){url.searchParams.set('start',from);url.searchParams.set('finish',to)}
+ else{url.searchParams.delete('start');url.searchParams.delete('finish')}
+ location.assign(url.href);return true
 }
+selector.onchange=()=>{if(!requestRouteChange(selector.value))selector.value=route.id}
 $('#route-city').textContent='Mazury · '+route.city
 $('#mini-title').textContent='Trasa przejazdu ul. '+route.name
 syncSound()
@@ -147,7 +154,7 @@ function menu(mode){
     '<br>W / S &nbsp; gaz i hamulec &nbsp; · &nbsp; A / D &nbsp; skręt<br>Strzałki lub dotyk &nbsp; · &nbsp; Esc &nbsp; pauza')
   $('#record').textContent=best?'Rekord lokalny · '+clock(best):'Przejedź od bramki do bramki'
   const goal={gizycko:50,goldap:42,olecko:28}[route.id]
-  $('#xp-goal').textContent=(best?best<=goal?'Trasa: 10/10 XP':'Trasa: 5/10 XP':'Trasa: 0/10 XP')+' · cel czasu: '+clock(goal)
+  $('#xp-goal').textContent=route.custom?'Trasa własna · rekord lokalny, bez XP':(best?best<=goal?'Trasa: 10/10 XP':'Trasa: 5/10 XP':'Trasa: 0/10 XP')+' · cel czasu: '+clock(goal)
 }
 function start(){
   if(state!=='pause'){s=v=x=angle=steer=t=0;gear=1;rpm=900}
