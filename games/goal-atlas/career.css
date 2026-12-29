@@ -88,3 +88,6 @@ body{background:#16221d;isolation:isolate}.card{background:#24342b}.travel{backg
  .header-tools{justify-content:flex-end;max-width:100%}
  #surroundings-toggle{font-size:10px;min-height:28px;padding:5px 7px}
 }
+
+/* Allow header tools to wrap within their grid cell, never across Arcade back. */
+@media(max-width:1050px){.topbar{grid-template-columns:max-content minmax(0,1fr)}.header-tools{justify-self:stretch;min-width:0;white-space:normal;max-width:100%}.mode-tools{min-width:0;max-width:100%;flex-wrap:wrap;white-space:normal}.arcade-back{position:relative;z-index:1;align-self:start}}
