@@ -9,6 +9,7 @@ async function test(){
   })
   try{
     const page=await browser.newPage({viewport:{width:960,height:540}})
+    await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     await page.goto(pathToFileURL(__dirname+'/../index.html').href)

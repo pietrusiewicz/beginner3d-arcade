@@ -1,11 +1,11 @@
 // node import-road-graph.cjs map.json
-// Only the documented Gołdap pilot bounding box; retain OSM IDs/versions.
+const weg=process.argv[3]==='wegorzewo'
 // No usernames, raw API metadata, or other non-road OSM elements are stored.
 const fs=require('node:fs')
-const bbox=[22.280,54.287,22.300,54.303]
+const bbox=weg?[21.743,54.195,21.765,54.211]:[22.280,54.287,22.300,54.303]
 const {elements}=JSON.parse(fs.readFileSync(process.argv[2]))
 const nodes=new Map(elements.filter(e=>e.type==='node').map(n=>[n.id,n]))
-const known=new Set(['secondary','secondary_link','tertiary','tertiary_link','residential','unclassified'])
+const known=new Set([...(weg?['primary','primary_link']:[]),'secondary','secondary_link','tertiary','tertiary_link','residential','unclassified'])
 const forbidden=new Set(['no','private','destination','customers','delivery','agricultural','forestry'])
 const badSurface=new Set(['unpaved','compacted','gravel','ground','dirt','earth','sand','mud'])
 const used=new Set(),ways=[]
@@ -23,6 +23,6 @@ for(const w of elements.filter(e=>e.type==='way')){
  }
  if(segments.length)ways.push({id:w.id,version:w.version,timestamp:w.timestamp,name:t.name||'',direction,segments})
 }
-const data={version:1,city:'Gołdap',bbox,source:'https://api.openstreetmap.org/api/0.6/map.json?bbox=22.280,54.287,22.300,54.303',attribution:'© OpenStreetMap contributors, ODbL 1.0',nodes:[...used].sort((a,b)=>a-b).map(id=>{const n=nodes.get(id);return [id,n.version,n.lon,n.lat]}),ways:ways.sort((a,b)=>a.id-b.id)}
-fs.writeFileSync(__dirname+'/road-graph.js','const RR_OSM_GRAPH = '+JSON.stringify(data)+';\n')
+const data={version:1,city:weg?'Węgorzewo':'Gołdap',bbox,source:weg?'https://api.openstreetmap.org/api/0.6/map.json?bbox='+bbox:'https://api.openstreetmap.org/api/0.6/map.json?bbox=22.280,54.287,22.300,54.303',attribution:'© OpenStreetMap contributors, ODbL 1.0',nodes:[...used].sort((a,b)=>a-b).map(id=>{const n=nodes.get(id);return [id,n.version,n.lon,n.lat]}),ways:ways.sort((a,b)=>a.id-b.id)}
+fs.writeFileSync(__dirname+(weg?'/weg-graph.js':'/road-graph.js'),(weg?'const WEG_GRAPH = ':'const RR_OSM_GRAPH = ')+JSON.stringify(data)+';\n')
 console.log(data.nodes.length+' nodes / '+ways.length+' ways / '+ways.reduce((n,w)=>n+w.segments.length,0)+' segments')
