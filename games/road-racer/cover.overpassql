@@ -1,0 +1,1 @@
+[out:json][timeout:60];way[highway][ref~"(^|;)63(;|$)"](54.045,21.749,54.205,21.875)->.r;(way(around.r:130)[landuse~"^(residential|forest|farmland|meadow|farmyard)$"];way(around.r:150)[natural~"^(wood|water|wetland)$"];rel(around.r:150)[natural~"^(wood|water|wetland)$"];);out body geom;

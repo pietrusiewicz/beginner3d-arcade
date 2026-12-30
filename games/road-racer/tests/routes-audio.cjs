@@ -55,7 +55,7 @@ async function test(){
    await page.waitForTimeout(120)
    assert(await page.evaluate(()=>!engine.muted&&engine.master.gain.value>.03))
    const result=await page.evaluate(()=>{
-    const report={id:route.id,lengthM,map:mapPath,ways:route.ways,maxDrift:0,gears:[],shiftDrop:false}
+    const report={id:route.id,lengthM,map:$('#mini-track').getAttribute('d'),ways:route.ways,maxDrift:0,gears:[],shiftDrop:false}
     keys.add('KeyW');x=1.1
     let prior=gear,priorRpm=rpm,shift=null
     for(let i=0;i<18000&&state==='drive';i++){
@@ -79,6 +79,7 @@ async function test(){
    await page.keyboard.press('Escape');await page.click('#reset')
    await page.evaluate(()=>menu('finish'))
   }
+  assert(reports.every(r=>r.map?.startsWith("M")))
   assert.equal(new Set(reports.map(r=>r.map)).size,3)
   assert.equal(new Set(reports.map(r=>r.key)).size,3)
   const expected=reports[0].best

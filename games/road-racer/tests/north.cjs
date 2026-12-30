@@ -48,7 +48,7 @@ async function test(){
           step(.01)
         }
         const sign=typeof at==='string'?signs.find(a=>a.label===at):null
-        s=sign?sign.distance-12:at
+        s=sign?sign.distance-18:at
         v=x=angle=steer=0;chaseOffset=null;draw()
         return {condition,left:corners.get(-1).wear,right:corners.get(1).wear}
       },{at,side})
@@ -60,7 +60,7 @@ async function test(){
     }
     await pose('roundabout',22080)
     await pose('north-town','Węgorzewo')
-    await pose('north-board','Giżycko ↑')
+    await pose('north-board','Giżycko')
     const turns=await page.evaluate(()=>[-1,1].map(turn=>signs.find(a=>a.turn===turn&&a.distance<lengthM-1000).distance))
     await pose('north-left',turns[0]-11)
     await pose('north-right',turns[1]-11)

@@ -47,7 +47,7 @@ Test w Chrome uruchom poleceniem `node tests/mouse.cjs` z opcjonalnym katalogiem
 
 ## Nawigacja i skrzynia biegów
 
-Minimapa pokazuje ten sam wygładzony przebieg trasy OSM, co droga 3D, północ na górze, start, metę, aktualne położenie i pokonany odcinek. To mapa gry, nie nawigacja drogowa.
+Minimapa pokazuje 440 m wokół samochodu. Kursor pozostaje na środku, a kierunek osi drogi jest u góry. N wskazuje północ. Jasna linia pokazuje dalszą trasę, zgaszona zieleń przebyty odcinek. Start i meta poruszają się razem z drogą. Widok jest ilustracją do gry.
 
 Pięciobiegowy automat wyznacza siłę napędową z przełożenia, obrotów i obciążenia. Zmiana w górę zajmuje 210 ms, a redukcja 150 ms z krótkim podbiciem obrotów. Podczas zmiany moment wraca stopniowo. Gaz i hamulec mają osobne czasy narastania i zwalniania. Po odjęciu gazu działają opory ruchu i hamowanie silnikiem. Sterowanie klawiaturą, myszą i dotykiem korzysta ze wspólnego wygładzania. Przy dużej prędkości maksymalny kąt skrętu maleje. Neutralny układ utrzymuje wybrany pas. Kamera zwiększa dystans wraz z prędkością.
 
@@ -98,9 +98,31 @@ Pełna lista 44 dróg w kolejności przejazdu znajduje się w north.js w ways. K
 ### Widoczność, znaki i rozbite auto
 
 - world.js dzieli instancje otoczenia na grupy co 256 m. Odrzuca odległe grupy, skraca zasięg detali i ogranicza indeksy pasów nawierzchni do okna wokół samochodu. Przy generowaniu drzewa i zabudowa korzystają z indeksu przestrzennego o komórkach 64 m. Dane powstają raz w pamięci, bez doczytywania przez sieć. Długa trasa korzysta z 60 000 podziałów tabeli długości łuku i próbek nawierzchni co metr.
-- signs.js mierzy zmianę kierunku osi w oknach 50 m co 5 m. Znaki umieszcza 75 m przed silnymi łukami lub 40 m przed nimi, gdy podejście skręca przeciwnie. Sąsiednie słabsze ostrzeżenia są pomijane. Symbole zakrętów, drogowskazy, tablice i słupki są autorskie. Nie odwzorowują przepisów ani faktycznego oznakowania.
+- signs.js mierzy zmianę kierunku osi w oknach 50 m co 5 m. Znaki umieszcza 75 m przed silnymi łukami lub 40 m przed nimi, gdy podejście skręca przeciwnie. Sąsiednie słabsze ostrzeżenia są pomijane. Symbole zakrętów, tablice i słupki są autorskie. Nie odwzorowują przepisów ani faktycznego oznakowania.
 - Utrata punktów stanu w istniejącej fizyce kontaktu wygina zderzak i przesuwa klosz po stronie uderzenia. Rysy i pęknięcia narastają z uszkodzeniami. Pauza zachowuje obie strony. Nowa próba odtwarza początkowe wierzchołki. Dekoracje poza barierami nadal nie mają kolizji.
 
 ### Dodatkowe testy lokalne
 
 `node tests/north.cjs screenshots` sprawdza wybór na mapie, kierunki znaków, niezależne strony uszkodzeń, reset i pauzę, pełny przejazd krokowy, odczyt rekordu, pozycję na mapie, kamerę przy rondzie i uderzenie wywołane klawiszami. Kadry porównawcze ustawiają auto w tym samym miejscu po fizycznym kontakcie z barierą. `node tests/endurance.cjs screenshots` prowadzi samochód klawiszem W przez całość w zwykłej pętli animacji, bez przeskakiwania kroków. Wymaga ponad ośmiu minut. W obu testach katalog jest opcjonalny i powinien istnieć. Oba testy wykorzystują Chrome i playwright-core, jak pozostałe zestawy.
+
+### Tablice miejscowości i teren Mazur
+
+Wzorem są [E-17a i E-18a, pkt 6.3.8 i 6.3.9](https://www.gov.pl/attachment/9a372081-6a9b-4843-9a39-8b38da07436d#page=292). Zielona tablica oznacza wjazd, czerwona kreska wyjazd. D-42 i D-43 dotyczą obszaru zabudowanego i gra ich nie symuluje. Nie zmieniamy limitu prędkości. Grafikę rysuje lokalnie Canvas. Wysokość i słupki są powiększone dla czytelności w TPP. Odległości mierzymy po osi gry. Wszystkie pozycje są ilustracyjne. Nawet city_limit nie identyfikuje typu fizycznej tablicy ani jej strony.
+
+| Miejscowość | Metry od startu DK63 | Podstawa OSM |
+| --- | --- | --- |
+| Węgorzewo | wyjazd 1775 | węzeł city_limit 2981324091 na drodze, znak dotyczy nazwy miasta |
+| Kolonia Rybacka | 2420 do 3595 | granica relacji 3208499 |
+| Ogonki | 3595 do 5211 | granica relacji 3208500, wspólny stelaż na styku miejscowości |
+| Pozezdrze | 9115 do 10451 | przecięcie zabudowy 327496516 zawierającej wieś 3009667266 |
+| Spytkowo | 17674 do 17957 | zabudowa 327679320, wieś 31519115 |
+| Gajewo | 21782 do 21992 | zabudowa 1064296525, wieś 2842013630 |
+| Giżycko | wjazd 22112 | granica relacji 2979009 |
+
+Zasięg residential jest wskazówką ilustracyjną, nie ustala formalnej granicy. Pominęliśmy miejsca, dla których mamy jedynie punkt obok osi lub rozproszone adresy, np. Kolonię Pozezdrze. Na krótkich odcinkach Giżycka i Olecka brak przecięcia granic relacji 2979009 i 2983133. Dla Gołdapi i tras własnych sprawdzamy przecięcia osi co metr z obrysem 2970193 w obu kierunkach. Na trasie Wojska Polskiego jest jeden wyjazd. Gra nie dodaje domyślnej tablicy przy starcie.
+
+Dane pochodzą z [Overpass API](https://overpass-api.de/api/interpreter), © OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Każdy z plików localities.overpassql i cover.overpassql wyślij w polu data zapytania POST, zachowaj wyniki jako localities.json i cover.json. Uruchom `node import-scenery.cjs localities.json cover.json` w katalogu gry. Stan bazy z 30 grudnia 2026, odpowiednio 13:31:30 i 13:32:30 UTC. Po ponownym pobraniu sprawdź wersje, zmiany wielokątów i tabelę przejazdu. scenery.js zawiera wyciąg offline, źródła i metry. Zasięg zapytania o pokrycie terenu dotyczy DK63.
+
+Co 20 m na obu stronach DK63 importer próbuje punkty oddalone o 18, 42 i 85 m od osi. Typ krajobrazu wybiera według przecięcia z wielokątami OSM, preferując wodę i mokradła. Pole land przechowuje stronę, początek, koniec, rodzaj i identyfikator. Przykładowo 74492 to relacja Święcajt. Pasy wody i upraw, drzewa, wzniesienia, łąki w lukach i zabudowa są stylizowane. Gra nie odtwarza obrysów budynków, linii brzegowej ani wysokości terenu. Wzory wody i pól są generowane lokalnie. Bieżące sterowanie, kolizje i geometria trasy pozostają niezależne od dekoracji.
+
+Minimapa przemieszcza i obraca lokalny fragment SVG pod kursorem. Próbki co 3 m, odświeżanie fragmentu co 80 m z zapasem poza promieniem widoku. `node tests/local-map.cjs screenshots` sprawdza pozycję w pikselach ekranu, transformację drogi, każdą trasę gotową i trasę własną, obie szerokości ekranu, zmianę fragmentu i ostatnie 10 cm oraz kolejność tablic. Test endurance dodatkowo sprawdza środek podczas rzeczywistej jazdy i zapisuje zrzuty na całym odcinku.

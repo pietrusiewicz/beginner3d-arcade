@@ -30,10 +30,18 @@ async function test(){
       }
       requestAnimationFrame(record)
     })
-    for(const target of [100,5500,11000,16500,21500,22068,22495]){
+    for(const target of [100,1753,2398,3573,3880,4160,5500,6980,9093,9990,11000,13100,14420,16500,17652,21500,22068,22090,22465,22495]){
       await page.waitForFunction(d=>s>=d,target,{timeout:600000})
       console.log(await page.evaluate(()=>({state,s,t,gear,v,x,frames:runStats.frames,elapsed:performance.now()})))
-      if(process.argv[2]&&[5500,11000,22068].includes(target)){
+      if(target!==22495){
+        const error=await page.evaluate(()=>{
+          const a=document.querySelector('#minimap').getBoundingClientRect()
+          const b=document.querySelector('#mini-player circle').getBoundingClientRect()
+          return Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)
+        })
+        assert(error<.1,'screen error '+error)
+      }
+      if(process.argv[2]&&target!==22495){
         await page.screenshot({path:process.argv[2]+'/km-'+target+'.png'})
       }
     }
