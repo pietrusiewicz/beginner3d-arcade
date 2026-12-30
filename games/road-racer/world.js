@@ -6,7 +6,7 @@ function resize(){
   camera.fov=camera.aspect<1?75:61
   camera.updateProjectionMatrix()
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
-  renderer.setSize(innerWidth,innerHeight)
+  renderer.setSize(innerWidth,innerHeight,false)
 }
 resize()
 addEventListener('resize',resize)

@@ -15,6 +15,10 @@ async function test(){
     }
     await page.goto(pathToFileURL(__dirname+'/../index.html').href)
     await page.waitForFunction(()=>previous==='menu')
+    assert.equal(await page.locator('canvas').count(),1)
+    assert(await page.isVisible('#mouse')&&await page.isVisible('#preview canvas'))
+    await page.click('#mouse')
+    assert(await page.evaluate(()=>mouseMode))
     await capture('garage')
     await page.click('[data-show="settings"]')
     await page.click('#mouse')

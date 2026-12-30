@@ -119,13 +119,14 @@ aside{top:60px;bottom:25px;padding-top:2vh;padding-bottom:2vh;overflow:auto;min-
 <div class="strip"><div><small id="route-city"></small><h1 id="heading"></h1></div>
 <div class="actions"><button id="reset" hidden>Od nowa</button><button id="go">Start ▶</button></div></div>
 <div class="panel" id="garage">
-<article class="hero"><canvas id="preview" aria-label="Podgląd trasy i samochodu"></canvas>
+<article class="hero"><div id="preview"></div>
 <div class="caption"><div><small>Aktualna trasa</small><h2 id="road"></h2></div><strong id="km"></strong></div></article>
 <article class="overview"><small>Próba czasu</small><h2 id="record"></h2><div id="xp-goal"></div>
 <div class="tiles">
 <button data-show="routes"><small>01</small>Wybór trasy <span>Mapa OSM ↗</span></button>
 <button data-show="settings"><small>02</small>Sterowanie <span id="input-label"></span></button>
 </div>
+<div id="quick-controls"></div>
 <div class="condition"><strong>Coupé · 5 biegów</strong><span id="service"></span></div>
 </article></div>
 <div class="panel" id="routes" hidden>
@@ -134,7 +135,8 @@ aside{top:60px;bottom:25px;padding-top:2vh;padding-bottom:2vh;overflow:auto;min-
 </div>
 <div class="panel" id="settings" hidden>
 <article><small>Sposób jazdy</small><h2>Sterowanie</h2>
-<nav aria-label="Sterowanie"><button id="keyboard">Klawiatura</button><button id="mouse">Mysz</button><button id="touch-mode">Dotyk</button></nav>
+<div id="settings-controls"></div>
+<nav id="controls" aria-label="Sterowanie"><button id="keyboard">Klawiatura</button><button id="mouse">Mysz</button><button id="touch-mode">Dotyk</button></nav>
 <p id="help"></p></article>
 <article><small>Dźwięk</small><h2>Silnik</h2><div class="sound-controls"><label for="sound-volume">Głośność</label><input id="sound-volume" type="range" min="0" max="100" value="55"><button id="sound-mute" aria-pressed="false">Wycisz silnik</button></div></article>
 </div>

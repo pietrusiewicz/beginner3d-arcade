@@ -182,7 +182,9 @@ function releaseMouse(){
 function showPanel(id){
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id)
   document.querySelectorAll('.pages button').forEach(b=>b.setAttribute('aria-pressed',String(b.id==='tab-'+id)))
+  $(id==='settings'?'#settings-controls':'#quick-controls').append($('#controls'))
   $('aside').scrollTop=0
+  previous=''
 }
 document.querySelectorAll('.pages button,[data-show]').forEach(b=>{
   b.onclick=()=>showPanel(b.dataset.show||b.getAttribute('aria-controls'))
@@ -247,7 +249,11 @@ function menu(mode){
   window.ArcadeXP?.refresh?.()
   $('#reset').hidden=mode!=='pause'
   $('#go').textContent=mode==='pause'?'Wznów ▶':mode==='finish'?'Jeszcze raz ▶':'Start ▶'
-  if(mode!=='drive')showPanel('garage')
+  if(mode==='drive')document.body.append(canvas)
+  else{
+    $('#preview').append(canvas)
+    showPanel('garage')
+  }
   $('#heading').textContent=mode==='finish'?'Meta · '+clock(t):mode==='pause'?'Pauza · '+clock(t):route.city
   $('#route-city').textContent=route.custom?'Mazury · Własny odcinek':mode==='menu'?'Mazury · Odcinek '+String(routes.indexOf(route)+1).padStart(2,'0'):'Mazury · '+route.city
   $('#road').textContent=route.name
@@ -377,11 +383,9 @@ function draw(){
   if(state==='drive')renderer.render(scene,camera)
   else{
     // Compose for the garage card, independent of the device orientation.
-    const preview=$('#preview'), view=camera.clone()
+    const view=camera.clone()
     view.aspect=1.75;view.fov=55;view.updateProjectionMatrix()
     renderer.render(scene,view)
-    preview.width=840;preview.height=480
-    preview.getContext('2d').drawImage(renderer.domElement,0,0,840,480)
   }
 }
 let last=performance.now(), previous=''
