@@ -414,8 +414,11 @@ function draw(){
     // Third-person chase: follow the road's curved frame, damping only lateral
     // motion so the camera never lags far behind the car at high speed.
     const now=performance.now(),dt=Math.min(.12,Math.max(0,(now-chaseStamp)/1000))
-    if(chaseOffset===null||s<chaseDistance||s-chaseDistance>12)chaseOffset=x*.85
-    else chaseOffset+=(x*.85-chaseOffset)*(1-Math.exp(-12*dt))
+    // Leave room for both rear corners between the portrait HUD instruments.
+    const portrait=1-T.MathUtils.smoothstep(camera.aspect,.5,.9)
+    const follow=x*(.85+.15*portrait)
+    if(chaseOffset===null||s<chaseDistance||s-chaseDistance>12)chaseOffset=follow
+    else chaseOffset+=(follow-chaseOffset)*(1-Math.exp(-(12+14*portrait)*dt))
     chaseDistance=s;chaseStamp=now
     camera.position.copy(frame(s-7.12-v*.012).at(chaseOffset,3.22+v*.006))
     // On tight bends blend towards the camera-to-car chord. This keeps the
@@ -428,6 +431,7 @@ function draw(){
       const blend=T.MathUtils.smoothstep(1-line.dot(chord),.001,.018)
       target.lerp(camera.position.clone().addScaledVector(chord,17).setY(.94),blend)
     }
+    target.y-=1.75*portrait
     camera.lookAt(target)
   }
   drawMap(car.position)
