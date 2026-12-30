@@ -497,7 +497,8 @@ function draw(){
   updateScenery(s)
   const {at,f,yaw}=frame(s)
   car.position.copy(at(x))
-  car.rotation.set(0,yaw-angle,-steer*v*.001,'YXZ')
+  const pitch=Math.atan2(elevation(s+1.35)-elevation(s-1.35),2.7)
+  car.rotation.set(pitch*Math.cos(angle),yaw-angle,-steer*v*.001,'YXZ')
   for(const wheel of tires){
     wheel.rotation.set(-s/.36,wheel.position.z<0?-steer*.32:0,0,'YXZ')
   }
@@ -527,11 +528,12 @@ function draw(){
       const line=target.clone().sub(camera.position).setY(0).normalize()
       const chord=at(chaseOffset).sub(camera.position).setY(0).normalize()
       const blend=T.MathUtils.smoothstep(1-line.dot(chord),.001,.018)
-      target.lerp(camera.position.clone().addScaledVector(chord,17).setY(.94),blend)
+      target.lerp(camera.position.clone().addScaledVector(chord,17).setY(target.y),blend)
     }
     target.y-=1.75*portrait
     camera.lookAt(target)
   }
+  if(relief)$('#altitude').textContent=Math.round(relief.height(s))+' m n.p.m.'
   drawMap(car.position)
   $('#gear').textContent=gear
   $('#rpm').textContent=Math.round(rpm/50)*50

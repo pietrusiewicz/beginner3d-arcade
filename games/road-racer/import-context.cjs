@@ -1,6 +1,8 @@
-// node import-context.cjs footprints.json blocks.json nearby.json
+// node import-context.cjs footprints.json blocks.json nearby.json cover.json
 const fs=require('node:fs')
 const sources=process.argv.slice(2).map(f=>JSON.parse(fs.readFileSync(f)))
+const lake=sources.pop().elements.find(o=>o.id===74492&&o.type==='relation')
+const shore=lake.members.map(m=>m.geometry.slice(0,-1).map(p=>[p.lon,p.lat]))
 const road=new Map(),blocks=new Map(),pilot=[]
 for(const src of sources){
  for(const w of src.elements){
@@ -19,6 +21,6 @@ for(const src of sources){
   }
  }
 }
-const data={credit:'© OpenStreetMap contributors, ODbL 1.0',sources:sources.map(d=>d.osm3s.timestamp_osm_base),pilot,blocks:[...blocks],road:[...road]}
+const data={shore,credit:'© OpenStreetMap contributors, ODbL 1.0',sources:sources.map(d=>d.osm3s.timestamp_osm_base),pilot,blocks:[...blocks],road:[...road]}
 fs.writeFileSync(__dirname+'/context.js','const mapOSM = '+JSON.stringify(data).replaceAll('],[' ,'],\n[')+';\n')
 console.log(pilot.length,blocks.size,road.size,data.sources)

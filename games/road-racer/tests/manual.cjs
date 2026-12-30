@@ -18,7 +18,7 @@ async function test(){
   }
   await shot('weg-picker')
   await p.click('#rr-custom-drive')
-  await p.waitForFunction(()=>typeof route!=='undefined'&&route.custom&&route.city==='Węgorzewo')
+  await p.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu'&&route.custom&&route.city==='Węgorzewo')
   assert(await p.evaluate(()=>route.recordKey.startsWith('rr-weg-custom')&&!assisted))
   await p.click('#tab-settings');await shot('assist-off')
   await p.click('#keyboard');await p.click('#go')
@@ -77,6 +77,28 @@ async function test(){
   await p.mouse.move(720,400);await p.waitForFunction(()=>steer>.15)
   await p.mouse.up()
   assert(await p.evaluate(()=>!assisted&&best<42&&storedTime('rr-01')===best))
+  const touch=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,offline:true})
+  touch.on('pageerror',e=>errors.push(e.message))
+  await touch.goto(url+'?route=wegorzewo')
+  await touch.tap('#go')
+  const client=await touch.context().newCDPSession(touch)
+  async function finger(key,id){
+    const r=await touch.locator('[data-key="'+key+'"]').boundingBox()
+    return {x:r.x+r.width/2,y:r.y+r.height/2,id}
+  }
+  const gas=await finger('KeyW',1),right=await finger('KeyD',2)
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[gas]})
+  await touch.waitForFunction(()=>v>10)
+  assert(await touch.evaluate(()=>controls==='touch-mode'&&!assisted&&$('#altitude').textContent.includes('n.p.m.')))
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[gas,right]})
+  await touch.waitForFunction(()=>steer>.4)
+  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+  await touch.waitForFunction(()=>steer<.02)
+  if(process.argv[2])await touch.screenshot({path:process.argv[2]+'/manual-mobile.png'})
+  await touch.tap('#pause')
+  await touch.tap('#tab-settings')
+  assert(await touch.isDisabled('#assist'))
+  await touch.close()
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }
