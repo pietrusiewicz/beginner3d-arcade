@@ -1,13 +1,15 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const {pathToFileURL}=require('node:url')
+const {localGameServer}=require('./local-test-server.cjs')
 async function test(){
  const b=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+ const site=await localGameServer()
  try{
-  const p=await b.newPage({viewport:{width:1160,height:720},hasTouch:true,offline:true})
+  const p=await b.newPage({viewport:{width:1160,height:720},hasTouch:true})
+  await site.restrict(p)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  const url=pathToFileURL(__dirname+'/../index.html').href
+  const url=site.url
   const shot=async n=>{if(process.argv[2])await p.screenshot({path:process.argv[2]+'/'+n+'.png'})}
   await p.goto(url+'?route=olecko')
   await p.evaluate(()=>{localStorage.setItem('rr-02-olecko','26');localStorage.setItem('rr-assist','1')})
@@ -102,6 +104,6 @@ async function test(){
   assert(await p.evaluate(()=>t===0&&roam.net.nodes.size===202))
   assert.deepEqual(errors,[])
   console.log('Free Drive forks, coasting, reverse, handbrake, boundary, U turn, pause, return, touch, XP OK')
- }finally{await b.close()}
+ }finally{await b.close();await site.close()}
 }
 test()
