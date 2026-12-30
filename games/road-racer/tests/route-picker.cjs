@@ -10,7 +10,7 @@ async function test(){
   await page.goto(pathToFileURL(__dirname+'/../index.html').href)
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-02-goldap','40.25'))
-  const open=async()=>{await page.click('#route-map-open');await page.click('#rr-preset-tab')}
+  const open=async()=>{await page.click('#tab-routes');await page.click('#route-map-open');await page.click('#rr-preset-tab')}
   const marker=id=>page.locator('.rr-city-marker[data-route="'+id+'"]')
   const dialog=page.locator('#route-map-picker')
   await open();assert(await dialog.isVisible())
@@ -58,7 +58,7 @@ async function test(){
   await page.click('#route-map-apply')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='gizycko'&&previous==='menu')
   // The original dropdown is still functional.
-  await page.selectOption('#route-select','goldap')
+  await page.click('#tab-routes');await page.selectOption('#route-select','goldap')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='goldap'&&previous==='menu')
   assert.deepEqual(errors,[])
   assert(requests.every(u=>u.startsWith('file:')||u.startsWith('data:')))

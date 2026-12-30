@@ -4,6 +4,18 @@ Otwórz index.html w przeglądarce z WebGL. Gra działa z pliku i na statycznym 
 
 Enter lub Start rozpoczyna próbę. W/S to gaz i hamulec, A/D sterują. Działają też strzałki i przyciski dotykowe. Esc lub przycisk pauzy pozwala wznowić albo ponowić próbę. Odliczanie 3–2–1 blokuje ruch i stoper. Czas biegnie od sygnału START, także na postoju. Pauza zatrzymuje odliczanie, a wznowienie kontynuuje próbę. Rekord jest osobny dla każdej trasy i lokalny, zależny od dostępności localStorage. Dotychczasowy rekord Giżycka pozostaje pod kluczem rr-01. To wirtualna próba na zamkniętym torze. Gra nie służy do nawigacji ani porównywania czasów na drodze publicznej.
 
+## Garaż, trasy i ustawienia
+
+Garaż pokazuje podgląd świata z bieżącej kamery, trasę, dystans, lokalny rekord i stan auta. Na pauzie można wznowić jazdę lub wystartować od nowa. Po mecie można powtórzyć odcinek. Zakładka Trasy zawiera wybór odcinka i lokalną mapę OSM. Ustawienia zapisują wybraną metodę sterowania w rr-controls. Klawiatura jest zawsze dostępna, a na małych ekranach i urządzeniach dotykowych pozostają przyciski ekranowe. Widok dotykowy można też włączyć na komputerze.
+
+## Bariera i stan pojazdu
+
+Po obu stronach toru znajdują się ciągłe bariery. Ich wewnętrzna krawędź leży 5,40 m od osi. Symulacja uwzględnia połowę szerokości auta 1,08 m i zatrzymuje ruch poprzeczny przy przesunięciu 4,32 m. Kontakt powoduje utratę prędkości i punktów stanu, jeśli prędkość przekracza 10 m/s, a jej składowa boczna 2,5 m/s. Siła uderzenia zależy od obu wartości. Kolejne uderzenie z tej samej strony jest możliwe po odsunięciu się o ponad 35 cm. Jazda wzdłuż bariery nie nalicza kolejnych strat. Poniżej 90% stanu siła napędowa maleje liniowo, maksymalnie o 40%. Pauza zachowuje uszkodzenia. Każda nowa próba zaczyna się ze stanem 100%.
+
+To uproszczona kolizja boczna. Drzewa, zabudowa, wzgórza i pozostałe dekoracje poza torem nie mają własnych brył kolizji. Wysokości terenu są ilustracyjne. Oś jazdy jest płaska. Warstwy asfaltu, śladów kół, kruszywa, ziemi i murawy powstają proceduralnie. Bariera jest generowana z tej samej osi OSM co droga.
+
+Test lokalny `node tests/garage-damage.cjs screenshots` obejmuje nawigację, ustawienia, dostęp do mapy, siłę uderzenia, kontakt ciągły, powtórne uderzenie, porównanie przyspieszeń, pauzę, ponowienie próby i małe ekrany. Katalog na zrzuty jest opcjonalny. Test korzysta z Chrome i playwright-core tak jak smoke.cjs.
+
 ## Trasa i dane
 
 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Wyciąg w route.js udostępniony na [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Jedno zapytanie do [API OSM](https://api.openstreetmap.org/api/0.6/map.json?bbox=21.742,54.023,21.762,54.033), bez kafelków. Ul. Stanisława Moniuszki w Giżycku, kierunek na południe, ok. 1431 m. Kolejne drogi to [721314092 v8](https://www.openstreetmap.org/way/721314092/history/8), [834604452 v6](https://www.openstreetmap.org/way/834604452/history/6) i [177595067 v21](https://www.openstreetmap.org/way/177595067/history/21).
@@ -21,13 +33,13 @@ route.js przechowuje źródło, drogi [id, wersja, znacznik czasu edycji, liczba
 ## Budowa
 
 - world.js przelicza oś drogi na lokalne metry, wygładza przez węzły krzywą Catmulla–Roma i próbkuje pasy co metr. Szeroki teren korzysta ze wspólnej linii brzegu i stałych granic świata, aby nie zawijać powierzchni na łukach. Przed startem i za metą są wizualne przedłużenia. Szerokość, malowanie, płaski teren, jezioro, roślinność i zabudowa to stylizacja. Tekstury Canvas i instancje brył korzystają ze stałego ziarna.
-- game.js buduje samochód i prowadzi symulację w układzie osi trasy: neutralny skręt utrzymuje wybrany pas również na łukach, a kamera zachowuje stałe przesunięcie względem drogi. Pobocze spowalnia, granica ogranicza ruch. Brak ruchu ulicznego i zderzeń z otoczeniem. Stoper liczy czas symulacji, przy bardzo niskiej wydajności krok na klatkę jest ograniczony do 120 ms.
+- game.js buduje samochód i prowadzi symulację w układzie osi trasy: neutralny skręt utrzymuje wybrany pas również na łukach, a kamera zachowuje stałe przesunięcie względem drogi. Na zewnętrznej krawędzi pobocza działa bariera ochronna. Sam wjazd na szuter nie ogranicza osiągów. Stoper liczy czas symulacji, przy bardzo niskiej wydajności krok na klatkę jest ograniczony do 120 ms.
 - Jedyna biblioteka gry to Three.js 0.160.1, skopiowana z pakietu npm three/build/three.min.js, MIT w [vendor/three-LICENSE.txt](vendor/three-LICENSE.txt). Model, tekstury i pozostałe elementy graficzne powstały w kodzie gry. Brak zewnętrznych modeli i muzyki. Dla autorskiego kodu i grafiki nie nadano odrębnej licencji.
 - Test lokalny wymaga Node 24, Chrome i `npm install --no-save --package-lock=false playwright-core@1.51.1`. Uruchom `node tests/smoke.cjs` albo podaj dodatkowo istniejący katalog na zrzuty. Test obejmuje klawiaturę, pauzę, hamulec, przejazd ze sterowaniem skryptowym, rekord i emulację dotyku.
 
 ## Sterowanie myszą
 
-W menu lub na pauzie wybierz **Mysz**, potem Start lub Wznów. Przesuwaj kursor poziomo nad drogą. Pierwsza próbka po wejściu ustawia punkt odniesienia. Martwa strefa wynosi 8% zakresu skrętu. Po 160 ms bez ruchu poziomego kierownica płynnie wraca do środka. Najlepiej zacząć blisko środka okna i wykonywać krótkie ruchy.
+W zakładce Ustawienia wybierz **Mysz**, potem Start lub Wznów. Przesuwaj kursor poziomo nad drogą. Pierwsza próbka po wejściu ustawia punkt odniesienia. Martwa strefa wynosi 8% zakresu skrętu. Po 160 ms bez ruchu poziomego kierownica płynnie wraca do środka. Najlepiej zacząć blisko środka okna i wykonywać krótkie ruchy.
 
 Przytrzymaj lewy przycisk myszy lub W, żeby przyspieszać, a prawy lub S, żeby hamować. Działają też strzałki. Wyjazd kursorem poza płótno zwalnia przyciski myszy. Esc pauzuje. Gra nie blokuje kursora i nie nasłuchuje kółka myszy. Menu kontekstowe jest wyłączone tylko na płótnie podczas jazdy myszą.
 
@@ -56,7 +68,7 @@ Wspólny pasek Arcade jest widoczny w menu, na pauzie i po mecie, nie podczas ja
 
 ## Mapa wyboru trasy
 
-Przycisk „Mapa tras” w menu lub na pauzie otwiera okno wyboru. Zakładka „Gotowe trasy” pokazuje punkty startowe trzech tras w rzeczywistym położeniu geograficznym (północ u góry). To schemat z węzłów OSM zapisanych w route.js, bez podkładu mapowego ani wprowadzonych zmyślonych dróg. Po kliknięciu punktu wyświetla się rzeczywisty przebieg odcinka z węzłów OSM, długość tej samej krzywej co w świecie gry i zapisany lokalnie rekord. Dopiero „Wybierz trasę” przełącza świat; na pauzie obowiązuje to samo potwierdzenie przerwania próby co w rozwijanej liście. Klawisze Tab, Enter i Escape działają w oknie; lista rozwijana pozostaje dostępna również wtedy, gdy przeglądarka nie obsługuje okien dialogowych. Brak zapytań sieciowych.
+Przycisk „Otwórz mapę” w zakładce Trasy otwiera okno wyboru. Zakładka „Gotowe trasy” pokazuje punkty startowe trzech tras w rzeczywistym położeniu geograficznym (północ u góry). To schemat z węzłów OSM zapisanych w route.js, bez podkładu mapowego ani wprowadzonych zmyślonych dróg. Po kliknięciu punktu wyświetla się rzeczywisty przebieg odcinka z węzłów OSM, długość tej samej krzywej co w świecie gry i zapisany lokalnie rekord. Dopiero „Wybierz trasę” przełącza świat; na pauzie obowiązuje to samo potwierdzenie przerwania próby co w rozwijanej liście. Klawisze Tab, Enter i Escape działają w oknie; lista rozwijana pozostaje dostępna również wtedy, gdy przeglądarka nie obsługuje okien dialogowych. Brak zapytań sieciowych.
 
 Test: `node tests/route-picker.cjs screenshots`.
 

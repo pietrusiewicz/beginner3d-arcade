@@ -13,7 +13,7 @@ async function test(){
       if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+name+'.png'})
     }
     await page.goto(pathToFileURL(__dirname+'/../index.html').href)
-    await page.click('#mouse')
+    await page.click('#tab-settings');await page.click('#mouse')
     await capture('mouse-menu')
     await page.click('#go')
     await mouse.move(860,410)
@@ -52,7 +52,7 @@ async function test(){
     await keyboard.press('Escape')
     await mouse.up()
     assert(await page.evaluate(()=>state==='pause'&&!pedals&&!wheel))
-    await page.click('#keyboard')
+    await page.click('#tab-settings');await page.click('#keyboard')
     await page.click('#go')
     await mouse.move(640,350)
     await mouse.down()
@@ -61,7 +61,7 @@ async function test(){
     assert(await page.evaluate(()=>!mouseMode&&!wheel&&!pedals&&state==='drive'))
     // Real mouse throttle, no steering: drive the complete route at fixed steps.
     await keyboard.press('Escape')
-    await page.click('#mouse');await page.click('#reset')
+    await page.click('#tab-settings');await page.click('#mouse');await page.click('#reset')
     await mouse.move(640,350);await mouse.down()
     await page.waitForFunction(()=>pedals===1&&wheel===0)
     const full=await page.evaluate(()=>{
