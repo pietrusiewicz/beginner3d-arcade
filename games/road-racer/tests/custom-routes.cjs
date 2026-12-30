@@ -1,7 +1,7 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const {pathToFileURL}=require('node:url')
+const {localGameServer}=require('./local-test-server.cjs')
 const R=require('../custom-routes.js'),T=require('../vendor/three.min.js')
 const graph=JSON.parse(fs.readFileSync(__dirname+'/../road-graph.js','utf8').replace(/^const RR_OSM_GRAPH = /,'').replace(/;\s*$/,''))
 const {nodes,adj}=R.index(graph)
@@ -17,12 +17,14 @@ const synthetic={nodes:[[1,1,22.29,54.29],[2,1,22.29,54.295]],ways:[{id:1,versio
 assert(R.route(synthetic,1,2).ok);assert(!R.route(synthetic,2,1).ok)
 async function test(){
  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+ const site=await localGameServer()
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  await site.restrict(page)
   await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   const errors=[],requests=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()))
-  const url=pathToFileURL(__dirname+'/../index.html').href
+  const url=site.url
   await page.goto(url);await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.click('#tab-routes');await page.click('#route-map-open')
   assert(await page.locator('#rr-custom-panel').isVisible())
@@ -97,9 +99,9 @@ async function test(){
   assert.equal(await page.evaluate(()=>route.id),'gizycko')
   await page.click('#tab-routes');await page.selectOption('#route-select','goldap')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='goldap'&&previous==='menu')
-  assert.deepEqual(errors,[]);assert(requests.every(u=>u.startsWith('file:')||u.startsWith('data:')))
+  assert.deepEqual(errors,[]);assert(requests.every(u=>u.startsWith(site.origin+'/')||u.startsWith('data:')))
   console.log(results.map(({start,finish,lengthM,wayCount,best,drift})=>({start,finish,lengthM,wayCount,best,drift})))
   console.log('Actual start/finish map clicking, four completed custom races, bidirectional and multi-road routes, local saves, safe pause, mobile and invalid input OK')
- }finally{await browser.close()}
+ }finally{await browser.close();await site.close()}
 }
 test()

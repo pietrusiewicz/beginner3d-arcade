@@ -1,14 +1,16 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const {pathToFileURL}=require('node:url')
+const {localGameServer}=require('./local-test-server.cjs')
 async function test(){
  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+ const site=await localGameServer()
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  await site.restrict(page)
   await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   const errors=[],requests=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()))
-  await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+  await page.goto(site.url)
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-02-goldap','40.25'))
   const open=async()=>{await page.click('#tab-routes');await page.click('#route-map-open');await page.click('#rr-preset-tab')}
@@ -62,8 +64,8 @@ async function test(){
   await page.click('#tab-routes');await page.selectOption('#route-select','goldap')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='goldap'&&previous==='menu')
   assert.deepEqual(errors,[])
-  assert(requests.every(u=>u.startsWith('file:')||u.startsWith('data:')))
+  assert(requests.every(u=>u.startsWith(site.origin+'/')||u.startsWith('data:')))
   console.log('Offline map, precise geographic ordering, distinct route shapes, keyboard, mobile, cancellation, route records and dropdown fallback OK')
- }finally{await browser.close()}
+ }finally{await browser.close();await site.close()}
 }
 test()
