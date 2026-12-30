@@ -33,7 +33,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForSelector("#penalties[data-match-phase=waiting]");
   await require("./visual-check.cjs")(page,mobile,"simple","through");
   const frozenScore=await page.textContent("#pk-score"),frozenCanvas=await page.locator("#pk-pitch").evaluate(c=>c.toDataURL());await page.waitForTimeout(3000);assert.equal(await page.textContent("#pk-score"),frozenScore);assert.equal(await page.locator("#pk-pitch").evaluate(c=>c.toDataURL()),frozenCanvas);await page.screenshot({path:"screenshots/chance-frozen-"+device+".png"});
-  if(mobile)await page.tap("#pk-start-action");else await page.locator("#pk-pitch").click({position:{x:400,y:400}});
+  if(mobile)await page.tap("#pk-start-action");else {await page.mouse.click(400,400);assert.equal(await page.getAttribute("#penalties","data-match-phase"),"waiting");await page.click("#pk-start-action");}
   await page.waitForSelector("#penalties[data-match-phase=receive]");
   await page.screenshot({path:"screenshots/receiving-"+device+".png"});
   await page.waitForSelector("#penalties[data-match-phase=ready][data-chance-kind=open]");assert.equal(await page.textContent("#pk-percent"),"0%");
@@ -43,21 +43,32 @@ const server=http.createServer((req,res)=>{
   const before=Number(await page.getAttribute("#penalties","data-ball-z"));
   if(mobile){const b=await page.locator("#pk-movement [data-move=KeyS]").boundingBox();const cdp=await page.context().newCDPSession(page);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});await page.waitForFunction(z=>Number(document.querySelector("#penalties").dataset.ballZ)<z-.25,before);await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}else{await page.keyboard.down("KeyS");await page.waitForFunction(z=>Number(document.querySelector("#penalties").dataset.ballZ)<z-.25,before);await page.keyboard.up("KeyS");const x=Number(await page.getAttribute("#penalties","data-ball-x"));const b=await page.locator("#pk-pitch").boundingBox();await page.mouse.move(b.x+b.width*.78,b.y+b.height*.65);await page.mouse.down({button:"right"});await page.waitForFunction(old=>Number(document.querySelector("#penalties").dataset.ballX)>old+.25,x);await page.mouse.up({button:"right"});}
   await page.screenshot({path:"screenshots/highlight-"+device+".png"});
-  if(mobile){
-   await page.tap("#pk-pass");assert.equal(await page.textContent("#pk-shoot"),"Pass");await page.tap("#pk-pass-target");assert.equal(await page.getAttribute("#penalties","data-pass-target"),"through");
-   const cdp=await page.context().newCDPSession(page),box=await page.locator("#pk-shoot").boundingBox(),finger={x:box.x+box.width/2,y:box.y+box.height/2};
-   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[finger]});
+  assert.match(await page.textContent("#pk-pressure"),/decide/);
+  const cdp=await page.context().newCDPSession(page);
+  async function holdTouch(selector){
+    const box=await page.locator(selector).boundingBox();
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2}]});
+    await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  }
+  if(mobile)await holdTouch("#pk-pass-target");
+  else{
+   assert.equal(await page.getAttribute("#pk-mouse","aria-pressed"),"true");
+   await page.keyboard.down("KeyE");
    await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);
-   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
-  }else{
-   assert.equal(await page.getAttribute("#pk-mouse","aria-pressed"),"true");await page.click("#pk-pass");assert.equal(await page.getAttribute("#pk-pass","aria-pressed"),"true");await page.keyboard.press("KeyE");assert.equal(await page.getAttribute("#pk-pass","aria-pressed"),"false");await page.keyboard.press("KeyE");await page.keyboard.press("KeyQ");assert.equal(await page.getAttribute("#penalties","data-pass-target"),"through");
-   const target=await page.locator("#pk-pitch").evaluate(c=>{const b=c.getBoundingClientRect(),w=b.width,h=b.height,layout=PenaltyModel.layoutFor({id:"r1m1",kind:"shot",scenario:"through"}),p=PenaltyModel.passOptions(layout)[0].position,near=Math.min(h*.155,w*.29,w*.080),unit=Math.min(w*.103,h*.087,near*.57),camera=(11-layout.origin.z)*unit/(near-unit),base=h*.456,eye=(h*.685-base)/(near-unit),horizon=base-eye*unit,scale=near*camera/(camera+p.z-layout.origin.z);return {x:b.left+w/2+p.x*scale,y:b.top+horizon+(eye-.9)*scale};});await page.mouse.move(target.x,target.y);await page.waitForFunction(()=>document.querySelector("#penalties").dataset.passTarget==="short");await page.mouse.down();
-   await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.screenshot({path:"screenshots/open-play-pass-charge.png"});await page.mouse.up();
+   await page.screenshot({path:"screenshots/open-play-pass-charge.png"});
+   await page.keyboard.up("KeyE");
   }
   await page.waitForSelector("#penalties[data-match-phase=result]");assert.equal(await page.getAttribute("#penalties","data-pass-executed"),mobile?"through":"short");
   await page.screenshot({path:"screenshots/open-play-result-"+device+".png"});
+  if(!mobile){await page.mouse.move(400,400);await page.mouse.down();}
   for(const scenario of ["cross","wing"]){
     await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=waiting]');
+    if(!mobile&&scenario==="cross"){
+      await page.mouse.up();
+      await page.waitForTimeout(250);
+      assert.equal(await page.getAttribute("#penalties","data-match-phase"),"waiting");
+    }
     assert.equal(Object.keys((await read()).results).length,0);
     await require("./visual-check.cjs")(page,mobile,scenario==="cross"?"tpp":"simple",scenario);
     if(!mobile&&scenario==="wing")await require("./visual-check.cjs")(page,mobile,"tpp","wing-pass");
@@ -66,8 +77,9 @@ const server=http.createServer((req,res)=>{
     await page.click("#pk-start-action");
     if(!mobile&&scenario==="cross"){await page.waitForSelector('#penalties[data-scenario=cross][data-match-phase=receive]');await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}
     else {await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=ready]');
-    if(mobile){if(scenario==="cross"){await page.tap("#pk-pass");assert.equal(await page.getAttribute("#penalties","data-pass-target"),"short");await page.screenshot({path:"screenshots/pass-tpp-mobile.png"});}const cdp=await page.context().newCDPSession(page),box=await page.locator("#pk-shoot").boundingBox(),finger={x:box.x+box.width/2,y:box.y+box.height/2};await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[finger]});await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});}
-    else {if(scenario==="wing"){await page.click("#pk-pass");await page.keyboard.press("KeyQ");assert.equal(await page.getAttribute("#penalties","data-pass-target"),"through");await page.screenshot({path:"screenshots/pass-tpp-desktop.png"});}await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}}
+    if(mobile&&scenario==="cross"){await page.tap("#pk-pass");await page.screenshot({path:"screenshots/pass-tpp-mobile.png"});}
+    else if(mobile)await holdTouch("#pk-shoot");
+    else {await page.keyboard.press("KeyQ");await page.screenshot({path:"screenshots/pass-tpp-desktop.png"});}}
     await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=result]');
     if(mobile&&scenario==="cross")assert.equal(await page.getAttribute("#penalties","data-pass-executed"),"short");if(!mobile&&scenario==="wing")assert.equal(await page.getAttribute("#penalties","data-pass-executed"),"through");
     await page.screenshot({path:"screenshots/result-"+scenario+"-"+device+".png"});
@@ -91,6 +103,7 @@ const server=http.createServer((req,res)=>{
     await page.screenshot({path:"screenshots/rare-penalty-desktop.png"});await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);
   }
   await page.goto(origin+"/index.html?training=penalties");await page.waitForSelector("#penalties[data-match-phase=ready]");assert(await page.locator("#pk-start-action").isHidden());
+  assert.equal(await page.textContent("#pk-team"),"FK Liepaja");
   assert.deepEqual(errors,[]);await page.close();
  }}finally{await browser.close();server.close();}
 })().catch(err=>{console.error(err);server.close();process.exitCode=1;});
