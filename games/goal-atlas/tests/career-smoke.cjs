@@ -114,7 +114,12 @@ const { resolve }=require("node:path");
   assert.equal(await page.locator("#career-club-name").innerText(),"Goldingen United");
   assert.match(await page.locator("#season-progress").textContent(),/1 \/ 10/);
   assert.match(await page.locator("#training-count").textContent(),/2 TRAINING/);
-  await page.click("#tab-player");await page.click(".training-link");await page.waitForSelector("#penalties.active");
+  await page.click("#tab-player");const kit=await page.evaluate(()=>{
+    const state=JSON.parse(localStorage.getItem("virsliga-career-v1"));
+    return CareerModel.club(state.club).name+" #"+state.player.number;
+  });
+  await page.click(".training-link");await page.waitForSelector("#penalties.active");
+  assert.equal(await page.textContent("#pk-team"),kit);
   assert.equal(errors.length,0,errors.join("\n"));
   await page.close();
  }
