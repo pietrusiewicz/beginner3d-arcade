@@ -63,12 +63,12 @@ Dodatkowy test lokalny `node tests/driving.cjs screenshots` prowadzi auto klawis
 
 ## Arcade XP
 
-Wspólny pasek Arcade jest widoczny w menu, na pauzie i po mecie, nie podczas jazdy. Wynik XP jest obliczany z zapisanych rekordów, bez osobnego licznika prób ani modyfikacji zapisów Goal Atlas. Pierwsze zapisane ukończenie trasy daje 5 XP, osiągnięcie ustalonego celu kolejne 5 XP (Giżycko ≤50 s, Gołdap ≤42 s, Olecko ≤28 s); maksymalnie 30 XP z Road Racer. Wcześniejszy poprawny rekord również się liczy. Nie ma możliwości wielokrotnego naliczania nagrody za tę samą trasę przez ponawianie próby lub odświeżanie. Brak lub usunięcie lokalnych zapisów oznacza brak naliczonego XP.
+Wspólny pasek Arcade jest widoczny w menu, na pauzie i po mecie, nie podczas jazdy. Wynik XP jest obliczany z zapisanych rekordów, bez osobnego licznika prób ani modyfikacji zapisów Goal Atlas. Na trzech krótkich odcinkach pierwsze zapisane ukończenie trasy daje 5 XP, osiągnięcie ustalonego celu kolejne 5 XP (Giżycko ≤50 s, Gołdap ≤42 s, Olecko ≤28 s); maksymalnie 30 XP z Road Racer. Wcześniejszy poprawny rekord również się liczy. Nie ma możliwości wielokrotnego naliczania nagrody za tę samą trasę przez ponawianie próby lub odświeżanie. Brak lub usunięcie lokalnych zapisów oznacza brak naliczonego XP.
 
 
 ## Mapa wyboru trasy
 
-Przycisk „Otwórz mapę” w zakładce Trasy otwiera okno wyboru. Zakładka „Gotowe trasy” pokazuje punkty startowe trzech tras w rzeczywistym położeniu geograficznym (północ u góry). To schemat z węzłów OSM zapisanych w route.js, bez podkładu mapowego ani wprowadzonych zmyślonych dróg. Po kliknięciu punktu wyświetla się rzeczywisty przebieg odcinka z węzłów OSM, długość tej samej krzywej co w świecie gry i zapisany lokalnie rekord. Dopiero „Wybierz trasę” przełącza świat; na pauzie obowiązuje to samo potwierdzenie przerwania próby co w rozwijanej liście. Klawisze Tab, Enter i Escape działają w oknie; lista rozwijana pozostaje dostępna również wtedy, gdy przeglądarka nie obsługuje okien dialogowych. Brak zapytań sieciowych.
+Przycisk „Otwórz mapę” w zakładce Trasy otwiera okno wyboru. Zakładka „Gotowe trasy” pokazuje punkty startowe czterech tras w rzeczywistym położeniu geograficznym (północ u góry). To schemat z węzłów OSM zapisanych w route.js i north.js, bez podkładu mapowego ani wprowadzonych zmyślonych dróg. Po kliknięciu punktu wyświetla się rzeczywisty przebieg odcinka z węzłów OSM, długość tej samej krzywej co w świecie gry i zapisany lokalnie rekord. Dopiero „Wybierz trasę” przełącza świat; na pauzie obowiązuje to samo potwierdzenie przerwania próby co w rozwijanej liście. Klawisze Tab, Enter i Escape działają w oknie; lista rozwijana pozostaje dostępna również wtedy, gdy przeglądarka nie obsługuje okien dialogowych. Brak zapytań sieciowych.
 
 Test: `node tests/route-picker.cjs screenshots`.
 
@@ -82,3 +82,25 @@ Dane: [źródłowy wycinek OSM](https://api.openstreetmap.org/api/0.6/map.json?b
 Pilotaż ogranicza trasy do 350–2400 m; przypięcie kliknięcia do węzła najwyżej 100 m. Wyłączone są drogi piesze, wąskie/nieutwardzone typy wg oznaczeń, prywatne lub niedostępne odcinki i zbyt ciasne zakręty. Uwzględniane są kierunki jednostronne, nie są modelowane wszystkie relacje zakazów skrętu. To zamknięta próba wirtualna, nie nawigacja ani potwierdzenie legalnego przejazdu drogą publiczną. Oś własnego toru wykorzystuje rzeczywiste węzły, a renderer wygładza geometrię na stylizowanym płaskim terenie (bez przypisywania przypadkowego jeziora do dowolnej drogi). Obszary poza wycinkiem nie są dostępne. Zakładka gotowych tras pozostaje niezależna.
 
 Test: `node tests/custom-routes.cjs screenshots` (routing, kierunki jednokierunkowe, kliknięcia start/meta, pełne przejazdy po czterech trasach w tym dwóch wielodrogowych, rekordy, pause/confirm, mobile i bezpośredni adres).
+
+## Węgorzewo do Giżycka
+
+Wejdź w **Trasy** i wybierz **Węgorzewo · Do Giżycka · DK63**, również przez Otwórz mapę i Gotowe trasy. Adres z parametrem `?route=wegorzewo` działa offline. Odcinek ma 22 495 m w lokalnej projekcji gry. Start na ul. Łuczańskiej (węzeł [1954759841](https://www.openstreetmap.org/node/1954759841)), przejazd drogą 63 i przez rondo Solidarności, meta na Alei 1 Maja (węzeł [2615694481](https://www.openstreetmap.org/node/2615694481)). Osobny rekord rr-dk63-v1, bez dodatkowych XP. Trzy dotychczasowe progi XP oraz klucze własnych tras Gołdapi pozostają takie same.
+
+### Źródło i odtworzenie
+
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), wyciąg north.js na [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Dane pobrane 30 grudnia 2026 przez [Overpass API](https://overpass-api.de/api/interpreter), znacznik bazy 2026-12-30T08:06:05Z. W zapytaniu są tylko odcinki z ref 63 w ograniczonym obszarze oraz ulice wjazdowe w Giżycku. Test is_in potwierdził obszary miejskie Węgorzewa 3602946559 oraz Giżycka 3602979009. Oznaczenia i zagospodarowanie pobocza są wyłącznie ilustracją gry. To nie jest narzędzie do nawigacji.
+
+W pliku import-north.cjs stała query zawiera pełne zapytanie. Wyślij je jako pole data do Overpass API, zapisz odpowiedź JSON i uruchom `node import-north.cjs overpass.json`. Ten sam plik wejściowy daje identyczny wynik. Importer składa przejazd według wspólnych identyfikatorów węzłów i kierunków OSM. Nie łączy luk linią prostą. Sprawdza oba końce, obszary administracyjne, brak powtórzonych węzłów oraz zgodność współrzędnych na łączeniach. Ponowne pobranie może dać inną wersję bazy.
+
+Pełna lista 44 dróg w kolejności przejazdu znajduje się w north.js w ways. Każdy wpis to [ID, wersja, data edycji, liczba węzłów, kierunek 1 lub -1, nazwa, jednokierunkowość lub rondo]. Tablica points zawiera 479 wpisów [ID węzła, null, długość, szerokość]. Pole wersji węzła pozostaje puste, bo zapytanie pobiera metadane dróg. Sąsiednie odcinki dzielą jeden punkt. Gra korzysta z lokalnej kopii. Po zmianie geometrii należy ponownie sprawdzić przebieg i zmienić wersję klucza rekordu.
+
+### Widoczność, znaki i rozbite auto
+
+- world.js dzieli instancje otoczenia na grupy co 256 m. Odrzuca odległe grupy, skraca zasięg detali i ogranicza indeksy pasów nawierzchni do okna wokół samochodu. Przy generowaniu drzewa i zabudowa korzystają z indeksu przestrzennego o komórkach 64 m. Dane powstają raz w pamięci, bez doczytywania przez sieć. Długa trasa korzysta z 60 000 podziałów tabeli długości łuku i próbek nawierzchni co metr.
+- signs.js mierzy zmianę kierunku osi w oknach 50 m co 5 m. Znaki umieszcza 75 m przed silnymi łukami lub 40 m przed nimi, gdy podejście skręca przeciwnie. Sąsiednie słabsze ostrzeżenia są pomijane. Symbole zakrętów, drogowskazy, tablice i słupki są autorskie. Nie odwzorowują przepisów ani faktycznego oznakowania.
+- Utrata punktów stanu w istniejącej fizyce kontaktu wygina zderzak i przesuwa klosz po stronie uderzenia. Rysy i pęknięcia narastają z uszkodzeniami. Pauza zachowuje obie strony. Nowa próba odtwarza początkowe wierzchołki. Dekoracje poza barierami nadal nie mają kolizji.
+
+### Dodatkowe testy lokalne
+
+`node tests/north.cjs screenshots` sprawdza wybór na mapie, kierunki znaków, niezależne strony uszkodzeń, reset i pauzę, pełny przejazd krokowy, odczyt rekordu, pozycję na mapie, kamerę przy rondzie i uderzenie wywołane klawiszami. Kadry porównawcze ustawiają auto w tym samym miejscu po fizycznym kontakcie z barierą. `node tests/endurance.cjs screenshots` prowadzi samochód klawiszem W przez całość w zwykłej pętli animacji, bez przeskakiwania kroków. Wymaga ponad ośmiu minut. W obu testach katalog jest opcjonalny i powinien istnieć. Oba testy wykorzystują Chrome i playwright-core, jak pozostałe zestawy.

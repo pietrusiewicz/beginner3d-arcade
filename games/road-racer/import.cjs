@@ -2,7 +2,7 @@
 // Refresh only one known route; version/direction recorded in route definitions.
 const fs=require('node:fs')
 const file=__dirname+'/route.js'
-const existing=fs.readFileSync(file,'utf8')
+const existing=fs.readFileSync(file,'utf8').replaceAll('\r','')
 const end=existing.indexOf(';\nconst routeParams')
 if(end<0)throw Error('Missing routes data')
 const routes=JSON.parse(existing.slice('const routes = '.length,end))

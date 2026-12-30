@@ -18,7 +18,7 @@ async function test(){
   assert(pos.gizycko.x<pos.goldap.x&&pos.goldap.x<pos.olecko.x)
   assert(pos.goldap.y<pos.gizycko.y&&pos.goldap.y<pos.olecko.y)
   const paths=[]
-  for(const [id,km] of [['gizycko','1,43 km'],['goldap','1,14 km'],['olecko','0,76 km']]){
+  for(const [id,km] of [['gizycko','1,43 km'],['goldap','1,14 km'],['wegorzewo','22,50 km'],['olecko','0,76 km']]){
    await marker(id).focus();await page.keyboard.press('Enter')
    assert(await dialog.isVisible())
    assert.equal(await marker(id).getAttribute('aria-pressed'),'true')
@@ -27,7 +27,7 @@ async function test(){
    if(id==='goldap')assert((await page.locator('#route-map-stats').textContent()).includes('0:40.25'))
    if(id==='goldap'&&process.argv[2])await page.screenshot({path:process.argv[2]+'/route-picker-desktop.png'})
   }
-  assert.equal(new Set(paths).size,3)
+  assert.equal(new Set(paths).size,4)
   // Preview is independent, route only changes when applying.
   assert.equal(await page.evaluate(()=>route.id),'gizycko')
   await page.click('#route-map-apply')
