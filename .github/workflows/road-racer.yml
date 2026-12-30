@@ -15,7 +15,7 @@ permissions:
 jobs:
   road-racer:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: games/road-racer
@@ -24,10 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --check game.js && node --check world.js && node --check route.js && node --check engine-audio.js && node --check route-picker.js && node --check custom-routes.js && node --check custom-route-picker.js && node --check road-graph.js
+      - run: node --check game.js && node --check world.js && node --check route.js && node --check engine-audio.js && node --check route-picker.js && node --check custom-routes.js && node --check custom-route-picker.js && node --check road-graph.js && node --check free-city.js && node --check free-drive.js && node --check map-viewport.js
       - run: npm install --no-save --package-lock=false playwright@1.62.0
       - run: npx playwright install --with-deps chromium
       - run: mkdir -p screenshots && node tests/smoke.cjs screenshots && node tests/mouse.cjs screenshots && node tests/routes-audio.cjs screenshots && node tests/header-xp.cjs screenshots && node tests/route-picker.cjs screenshots && node tests/custom-routes.cjs screenshots && node tests/driving.cjs screenshots
+      - run: node tests/map-viewport.cjs screenshots && node tests/free-drive.cjs screenshots && node tests/scenery.cjs screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
