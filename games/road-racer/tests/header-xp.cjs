@@ -20,6 +20,7 @@ async function test(){
  try{
   browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto(url+'/games/road-racer/')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')

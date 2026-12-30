@@ -5,6 +5,7 @@ async function test(){
  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   // The smoke suite covers the complete countdown. Consume its remaining
   // simulation time before repeating the audio checks across route reloads.
   const advanceGrid=p=>p.evaluate(()=>{if(countdown>0)step(countdown)})

@@ -8,6 +8,7 @@ async function test(){
   })
   try{
     const page=await browser.newPage({viewport:{width:1366,height:768}})
+    await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
     const capture=async name=>{

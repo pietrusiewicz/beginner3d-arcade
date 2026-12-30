@@ -5,6 +5,7 @@ async function test(){
  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   const errors=[],requests=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()))
   await page.goto(pathToFileURL(__dirname+'/../index.html').href)

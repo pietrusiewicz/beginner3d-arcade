@@ -15,6 +15,8 @@ async function test(){
     await page.click('#tab-routes')
     await page.selectOption('#route-select','wegorzewo')
     await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='wegorzewo'&&previous==='menu')
+    await page.click('#tab-settings');await page.click('#assist')
+    assert(await page.evaluate(()=>assisted))
     await page.click('#go')
     await page.keyboard.down('w')
     await page.evaluate(()=>{
@@ -30,7 +32,7 @@ async function test(){
       }
       requestAnimationFrame(record)
     })
-    for(const target of [100,1753,2398,3573,3880,4160,5500,6980,9093,9990,11000,13100,14420,16500,17652,21500,22068,22090,22465,22495]){
+    for(const target of [100,145,1753,2398,3573,3880,4160,4202,4853,4960,5500,6980,9093,9990,11000,13100,14420,16500,17652,19385,20150,21500,22068,22090,22465,22495]){
       await page.waitForFunction(d=>s>=d,target,{timeout:600000})
       console.log(await page.evaluate(()=>({state,s,t,gear,v,x,frames:runStats.frames,elapsed:performance.now()})))
       if(target!==22495){
