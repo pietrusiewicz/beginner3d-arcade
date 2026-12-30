@@ -1,13 +1,15 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const {pathToFileURL}=require('node:url')
+const {localGameServer}=require('./local-test-server.cjs')
 async function test(){
  const b=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+ const site=await localGameServer()
  try{
-  const p=await b.newPage({viewport:{width:1280,height:820},hasTouch:true,offline:true})
+  const p=await b.newPage({viewport:{width:1280,height:820},hasTouch:true})
+  await site.restrict(p)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  const url=pathToFileURL(__dirname+'/../index.html').href
+  const url=site.url
   await p.goto(url)
   await p.click('#tab-routes');await p.click('#route-map-open')
   const map=p.locator('#rr-custom-map'),scale=()=>map.evaluate(el=>360/el.viewBox.baseVal.width)
@@ -82,6 +84,6 @@ async function test(){
   assert(await p.inputValue('#rr-custom-start'))
   assert.deepEqual(errors,[])
   console.log('Wheel anchor, pan, keyboard, reset, two areas, touch pinch and tap OK')
- }finally{await b.close()}
+ }finally{await b.close();await site.close()}
 }
 test()

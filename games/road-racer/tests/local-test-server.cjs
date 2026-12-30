@@ -7,6 +7,15 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 // behavior is undefined across browser implementations; separate file smoke and
 // offline tests still cover the portable game.
 async function localGameServer(){
+ if(process.env.RR_LIVE_URL){
+  const url=process.env.RR_LIVE_URL,origin=new URL(url).origin
+  return {origin,url,close:async()=>{},async restrict(page){
+   await page.route('**/*',route=>{
+    const u=route.request().url()
+    return u.startsWith(origin+'/')||u.startsWith('data:')?route.continue():route.abort()
+   })
+  }}
+ }
  const server=http.createServer(async(req,res)=>{
   try{
    const url=new URL(req.url,'http://127.0.0.1')
