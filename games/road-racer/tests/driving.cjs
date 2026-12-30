@@ -8,7 +8,8 @@ async function test(){
     args:['--enable-unsafe-swiftshader']
   })
   try{
-    const page=await browser.newPage({viewport:{width:1280,height:720}})
+    // SwiftShader runs the full drive at a smaller framebuffer on CI.
+    const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:process.env.CI ? 0.5 : 1})
     const errors=[]
     page.on('pageerror',err=>errors.push(err.message))
     await page.goto(pathToFileURL(__dirname+'/../index.html').href)

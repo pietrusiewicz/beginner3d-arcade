@@ -380,7 +380,10 @@ function draw(){
   $('#time').textContent=clock(t)
   $('progress').value=s/lengthM
   $('#distance').textContent=Math.abs(x)>3.85?'Pobocze':Math.ceil(lengthM-s)+' m do mety'
-  if(state==='drive')renderer.render(scene,camera)
+  if(state==='drive'){
+    // The grid is static during countdown. Keep the DOM clock and audio live.
+    if(countdown<=0||previous!=='drive')renderer.render(scene,camera)
+  }
   else{
     // Compose for the garage card, independent of the device orientation.
     const view=camera.clone()

@@ -5,6 +5,9 @@ async function test(){
  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  // The smoke suite covers the complete countdown. Consume its remaining
+  // simulation time before repeating the audio checks across route reloads.
+  const advanceGrid=p=>p.evaluate(()=>{if(countdown>0)step(countdown)})
   const errors=[];const requests=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>requests.push(r.url()))
@@ -27,6 +30,7 @@ async function test(){
    assert.equal(await page.evaluate(()=>engine.context),null)
    await page.click('#go')
    await page.waitForFunction(()=>engine.context&&engine.context.state==='running')
+   await advanceGrid(page)
    await page.keyboard.down('w')
    await page.waitForFunction(()=>v>3)
    const startAudio=await page.evaluate(()=>{
@@ -70,7 +74,7 @@ async function test(){
    assert(result.gears.length>=2&&result.shiftDrop)
    reports.push(result)
    assert.equal(await page.evaluate(()=>Number(localStorage.getItem(route.recordKey))),result.best)
-   await page.click('#go');await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
+   await page.click('#go');await advanceGrid(page);await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
    if(process.argv[2])await page.screenshot({path:process.argv[2]+'/race-'+id+'.png'})
    await page.keyboard.press('Escape');await page.click('#reset')
    await page.evaluate(()=>menu('finish'))
@@ -84,7 +88,7 @@ async function test(){
   await page.locator('#sound-volume').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.reload()
   assert.equal(await page.locator('#sound-volume').inputValue(),'24')
   // Pause: cancel keeps the exact current run; confirmation rebuilds new route.
-  await page.click('#go');await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
+  await page.click('#go');await advanceGrid(page);await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
   await page.keyboard.press('Escape')
   const paused=await page.evaluate(()=>({s,t,v,state,route:route.id}))
   page.once('dialog',dialog=>dialog.dismiss())
@@ -110,7 +114,7 @@ async function test(){
   const fallback=await browser.newPage()
   await fallback.addInitScript(()=>{Object.defineProperty(window,'AudioContext',{value:undefined});Object.defineProperty(window,'webkitAudioContext',{value:undefined})})
   await fallback.goto(url)
-  await fallback.click('#go');await fallback.keyboard.down('w')
+  await fallback.click('#go');await advanceGrid(fallback);await fallback.keyboard.down('w')
   await fallback.waitForFunction(()=>v>2)
   assert(await fallback.evaluate(()=>!engine.available&&state==='drive'))
   console.log(reports.map(({id,lengthM,ways,best,gears,maxDrift})=>({id,lengthM,ways,best,gears,maxDrift})))
