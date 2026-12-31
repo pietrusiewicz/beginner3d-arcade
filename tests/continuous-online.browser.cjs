@@ -34,7 +34,7 @@ async function main(){
    if(++steps%15===0||d<1){draw();await new Promise(r=>setTimeout(r,1));const current=onlineAreaData.active?.join('')||onlineAreaData.token;if(current!==prevActive){evidence.push({active:current,s,pose:{x:p.x,z:p.z,v:p.speed},status:document.querySelector('#rr-stream-status').textContent,roads:roam.net.roads.size});prevActive=current;terrainChecks.push({anchor:driveDEM.anchor,height:driveDEM.grid.sample(p.x,p.z),cache:driveDEM.cacheTiles})}}
   }
   draw();await new Promise(r=>setTimeout(r,1));traversed.push(r);
- }} 
+ }}
  await travel(route);
  const forward={s,loads:calls.length,active:[...onlineAreaData.active],gps:document.querySelector('#free-gps-status')?.textContent};
  const beforeHeight=driveDEM.grid.sample(p.x,p.z),beforeAnchor=driveDEM.anchor;
