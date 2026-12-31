@@ -35,10 +35,35 @@ function mat(color){return new THREE.MeshStandardMaterial({color,roughness:.92})
 function mesh(g,c,x,y,z,parent=scene){const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);parent.add(m);return m;}
 function box(w,h,d,c,x,y,z,parent){return mesh(new THREE.BoxGeometry(w,h,d),c,x,y,z,parent);}
 function cylinder(r1,r2,h,c,x,y,z,parent,n=10){return mesh(new THREE.CylinderGeometry(r1,r2,h,n),c,x,y,z,parent);}
-function person(x,z,coat,hero=false){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.42,.36,.83,coat,0,1.33,0,g);mesh(new THREE.SphereGeometry(.31,10,8),0xecc5a3,0,2.03,0,g);mesh(new THREE.SphereGeometry(.33,10,6,0,Math.PI*2,0,Math.PI*.50),0x594236,0,2.04,0,g);for(const n of [-1,1]){const l=box(.23,.75,.22,0x243b50,n*.19,.40,0,g);box(.28,.18,.42,0x443832,n*.19,.10,-.08,g);box(.19,.65,.22,coat,n*.52,1.31,0,g);if(hero)legs.push(l);}if(hero){box(.66,.7,.28,0xd78c45,0,1.33,.42,g);box(.54,.18,.32,0xc67334,0,1.63,.43,g);}return g;}
+// Articulated original low-poly avatar. Legs, shoes and arms share their joint
+// pivots; world displacement drives the gait, not elapsed time or held keys.
+function person(x,z,coat,hero=false){
+ const g=new THREE.Group(),rig=new THREE.Group(),body=new THREE.Group();g.position.set(x,0,z);scene.add(g);g.add(rig);rig.add(body);body.position.y=.88;
+ cylinder(.42,.36,.83,coat,0,.45,0,body);mesh(new THREE.SphereGeometry(.31,10,8),0xecc5a3,0,1.15,0,body);mesh(new THREE.SphereGeometry(.33,10,6,0,Math.PI*2,0,Math.PI*.50),0x594236,0,1.16,0,body);
+ const joints=[];
+ for(const n of [-1,1]){
+  const hip=new THREE.Group(),knee=new THREE.Group(),shoe=new THREE.Group();rig.add(hip);hip.position.set(n*.19,.82,0);hip.add(knee);knee.position.y=-.36;knee.add(shoe);shoe.position.y=-.35;
+  box(.23,.38,.22,0x243b50,0,-.17,0,hip);box(.215,.36,.21,0x243b50,0,-.17,0,knee);box(.28,.18,.42,0x443832,0,0,-.08,shoe);
+  const shoulder=new THREE.Group(),elbow=new THREE.Group();body.add(shoulder);shoulder.position.set(n*.46,.75,0);shoulder.add(elbow);elbow.position.y=-.30;
+  box(.19,.32,.20,coat,0,-.14,0,shoulder);box(.17,.30,.18,coat,0,-.12,0,elbow);box(.16,.15,.17,0xecc5a3,0,-.29,0,elbow);
+  joints.push({hip,knee,shoe,shoulder,elbow});if(hero)legs.push(hip);
+ }
+ if(hero){box(.66,.7,.28,0xd78c45,0,.45,.42,body);box(.54,.18,.32,0xc67334,0,.75,.43,body);}
+ g.userData.gait=ArcadeGait.create();g.userData.rig=rig;g.userData.body=body;g.userData.joints=joints;return g;
+}
+function animatePerson(g,dx,dz,dt){
+ const {gait,rig,body,joints}=g.userData;ArcadeGait.advance(gait,dx,dz,dt);
+ if(Math.hypot(dx,dz)>1e-5)g.rotation.y=gait.direction-Math.PI;
+ rig.position.y=gait.bob;body.rotation.x=-gait.lean;body.rotation.y=gait.torsoYaw;body.rotation.z=gait.torsoRoll;
+ for(let i=0;i<2;i++){
+  const j=joints[i],leg=i?gait.legRight:gait.legLeft,knee=i?gait.kneeRight:gait.kneeLeft,arm=i?gait.armRight:gait.armLeft;
+  j.hip.rotation.x=leg;j.knee.rotation.x=knee;j.shoe.rotation.x=-(leg+knee)*.72;
+  j.shoulder.rotation.x=arm;j.elbow.rotation.x=-(.12+.18*Math.abs(arm))*gait.weight;
+ }
+}
 function marker(p){cylinder(.25,.25,2.7,0x576369,p.x,1.35,p.z);mesh(new THREE.OctahedronGeometry(.63),p.color,p.x,3.05,p.z);cylinder(1.8,1.8,.045,p.color,p.x,.03,p.z);}
 function build(){
- clearWorld();legs=[];cameraZoom=state.airport?0:1;cameraTarget=cameraZoom;heading=0;pitch=0;lastUnlock=-Infinity;$("world").dataset.mouseLocked="false";$("look-help").textContent=idleHelp;scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd4e4);scene.fog=new THREE.Fog(0x9bd4e4,160,440);
+ clearWorld();legs=[];cameraZoom=state.airport?0:1;cameraTarget=cameraZoom;heading=0;pitch=0;lastUnlock=-Infinity;$("world").dataset.mouseLocked="false";$("look-help").textContent=idleHelp;scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd4e4);scene.fog=new THREE.Fog(0x9bd4e4,85,118);
  camera=new THREE.PerspectiveCamera(62,1,.1,500);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.4));$("world").appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xffefd7,0x496b66,2));const sun=new THREE.DirectionalLight(0xffdfaf,2.2);sun.position.set(-30,60,-16);scene.add(sun);
@@ -63,7 +88,9 @@ function loop(now){if(mode!=="play"||!renderer)return;const dt=Math.min(.10,(now
  if(keys.has("look-left"))heading-=dt*1.65;if(keys.has("look-right"))heading+=dt*1.65;
  if(keys.has("look-up"))pitch=Math.min(.85,pitch+dt*1.2);if(keys.has("look-down"))pitch=Math.max(-.85,pitch-dt*1.2);
  const dx=(keys.has("right")?1:0)-(keys.has("left")?1:0),dz=(keys.has("down")?1:0)-(keys.has("up")?1:0),length=Math.hypot(dx,dz);
- if(length){const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);const mx=(rx*dx-fx*dz)/length,mz=(rz*dx-fz*dz)/length;const speed=state.airport?4.7:8.6;[state.x,state.z]=activeWorld().move(state.x,state.z,mx*speed*dt,mz*speed*dt);player.rotation.y=-Math.atan2(mx,-mz);legs.forEach((l,i)=>l.rotation.x=Math.sin(now*.013+i*Math.PI)*.55);}else legs.forEach(l=>l.rotation.x=0);
+ const fromX=state.x,fromZ=state.z;
+ if(length){const fx=Math.sin(heading),fz=-Math.cos(heading),rx=Math.cos(heading),rz=Math.sin(heading);const mx=(rx*dx-fx*dz)/length,mz=(rz*dx-fz*dz)/length;const speed=state.airport?4.7:8.6;[state.x,state.z]=activeWorld().move(state.x,state.z,mx*speed*dt,mz*speed*dt);}
+ animatePerson(player,state.x-fromX,state.z-fromZ,dt);
  if(!state.airport){state.minutes+=dt*.78;if(state.minutes>=trip.deadline){finish(false);return;}}hud();player.position.set(state.x,0,state.z);
  currentPoint=activePoints().find(p=>Math.hypot(p.x-state.x,p.z-state.z)<(state.airport?3.2:9.0))||null;$("near").textContent=currentPoint?currentPoint.name:state.airport?"Idź do informacji albo bramki.":"Podejdź do punktu oznaczonego na mapie.";$("interact").disabled=!currentPoint;$("interact").textContent=currentPoint?"E · "+(currentPoint.id==="return"?"Zakończ dzień":currentPoint.id==="terminal-check"?"Sprawdź":currentPoint.id==="terminal-gate"?"Bramka":"Odwiedź"):"E · Interakcja";
  const map=$("map-player");map.setAttribute("transform","translate("+state.x+" "+state.z+") rotate("+(heading*180/Math.PI)+")");map.dataset.x=state.x.toFixed(2);map.dataset.z=state.z.toFixed(2);HolidayMiniMap.update(state,heading);

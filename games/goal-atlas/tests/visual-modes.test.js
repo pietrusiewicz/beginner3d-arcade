@@ -1,7 +1,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs"), vm=require("node:vm"), path=require("node:path");
-const M=require("../penalty-model.js");
+const M=require("../penalty-model.js"), ArcadeGait=require("../../../assets/arcade-gait.js");
 const catalog=require("../catalog/football-catalog.js");
 
 // Exercise the actual view with a recording canvas. Coordinates below are CSS
@@ -24,7 +24,7 @@ function fixture(width,height,dpr) {
   },{get:(obj,key)=>obj[key]??(()=>{})});
   const canvas={clientWidth:width,clientHeight:height,getContext:()=>ctx,
     focus(){},getBoundingClientRect:()=>({left:0,top:0})};
-  const env=vm.createContext({PenaltyModel:M,window:{FootballCatalog:catalog},devicePixelRatio:dpr,
+  const env=vm.createContext({PenaltyModel:M,ArcadeGait,window:{FootballCatalog:catalog},devicePixelRatio:dpr,
     document:{createElement:()=>canvas,getElementById:()=>({querySelectorAll:()=>buttons})}});
   for(const file of ["stadium.js","penalty-view.js"]){
     vm.runInContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),env);
