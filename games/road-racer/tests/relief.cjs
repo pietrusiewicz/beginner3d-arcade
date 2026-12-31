@@ -7,7 +7,7 @@ async function test(){
   const p=await b.newPage({viewport:{width:1160,height:670},offline:true})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  await p.goto(pathToFileURL(__dirname+'/../index.html').href)
+  await p.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
   await p.click('#tab-routes')
   await p.selectOption('#route-select','wegorzewo')
   await p.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='wegorzewo'&&previous==='menu')
@@ -47,7 +47,7 @@ async function test(){
     await p.screenshot({path:process.argv[2]+'/relief-'+at+'.png'})
    }
   }
-  await p.reload()
+  await p.reload();await p.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   await p.click('#go')
   const manual=await p.evaluate(()=>{
     if(assisted)throw Error('manual expected')

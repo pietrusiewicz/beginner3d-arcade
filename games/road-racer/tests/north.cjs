@@ -14,7 +14,7 @@ async function test(){
     const capture=async name=>{
       if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+name+'.png'})
     }
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.evaluate(()=>localStorage.setItem('rr-01','41.25'))
     await page.click('#tab-routes')
     await page.click('#route-map-open')
@@ -98,11 +98,11 @@ async function test(){
     console.log(result)
     assert.equal(result.state,'finish')
     assert.equal(result.s,info.lengthM)
-    assert(result.t>480&&result.t<550&&result.t===result.best)
+    assert(result.t>420&&result.t<440&&result.t===result.best)
     assert(result.maxDrift===0&&result.condition===100&&result.maxVisible<info.clusters*.2)
     assert(result.maxMapError<.01&&result.maxCameraX<.27)
     await capture('north-finish')
-    await page.reload()
+    await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
     assert.equal(await page.evaluate(()=>best),result.t)
     assert.equal(await page.evaluate(()=>localStorage.getItem('rr-01')),'41.25')
     // A real key-driven run, separate from the reproducible comparison poses.

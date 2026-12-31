@@ -8,8 +8,8 @@ async function test(){
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   const url=pathToFileURL(__dirname+'/../index.html').href
-  await p.goto(url)
-  await p.click('#tab-routes');await p.click('#route-map-open')
+  await p.goto(url+'?route=gizycko')
+  await p.click('#tab-routes');await p.click('#route-map-open');await p.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
   const map=p.locator('#rr-custom-map'),scale=()=>map.evaluate(el=>360/el.viewBox.baseVal.width)
   const point=async n=>p.locator('[data-node="'+n+'"]').evaluate(el=>{
     const pt=new DOMPoint(+el.getAttribute('cx'),+el.getAttribute('cy')).matrixTransform(el.getScreenCTM())
@@ -30,7 +30,7 @@ async function test(){
   assert((await scale())>1)
   await p.click('#rr-zoom-reset')
   for(const [area,a,c] of [['goldap',1682532551,11827449458],['wegorzewo',1821679454,1837862302]]){
-   await p.selectOption('#rr-area',area)
+   await p.selectOption('#rr-area',area);await p.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
    await p.click('#rr-zoom-in')
    async function select(id){
     await map.focus()
@@ -59,7 +59,7 @@ async function test(){
    await p.waitForFunction(()=>typeof previous!=='undefined'&&route.custom&&previous==='menu')
    assert.deepEqual(await p.evaluate(()=>[String(route.start),String(route.finish)]),ids)
    await p.click('#go');await p.click('#pause')
-   await p.click('#tab-routes');await p.click('#route-map-open')
+   await p.click('#tab-routes');await p.click('#route-map-open');await p.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
    await p.click('#rr-custom-clear')
   }
   await p.setViewportSize({width:390,height:844})

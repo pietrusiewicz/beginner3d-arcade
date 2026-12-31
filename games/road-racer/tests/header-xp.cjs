@@ -22,10 +22,10 @@ async function test(){
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
-  await page.goto(url+'/games/road-racer/')
+  await page.goto(url+'/games/road-racer/?route=gizycko')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('virsliga-career-v1',JSON.stringify({version:1,competition:'test',highlights:{fixture:'Goal'},results:{fixture:{}},trainingDays:['2026-04-04']})))
-  await page.reload()
+  await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   const checkHeader=async()=>{
    assert(await page.locator('#arcade-header').isVisible())
    assert(await page.locator('#arcade-header a').isVisible())
@@ -49,7 +49,7 @@ async function test(){
   assert.equal(result.state,'finish');assert(result.t<=50);assert.equal(result.best,result.t)
   await checkHeader()
   assert.equal(await page.locator('#arcade-xp').textContent(),'27 XP')
-  await page.reload()
+  await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   assert.equal(await page.locator('#arcade-xp').textContent(),'27 XP')
   // Arcade catalog uses the same local save and XP module.
   await page.click('#arcade-header a')

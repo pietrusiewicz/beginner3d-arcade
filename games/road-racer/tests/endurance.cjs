@@ -11,7 +11,7 @@ async function test(){
     const page=await browser.newPage({viewport:{width:960,height:540}})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.click('#tab-routes')
     await page.selectOption('#route-select','wegorzewo')
     await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='wegorzewo'&&previous==='menu')
@@ -56,7 +56,7 @@ async function test(){
         p95:intervals[Math.floor(.95*frames)],max:intervals.at(-1),elapsed:performance.now()}
     })
     console.log(result)
-    assert(result.t>480&&result.t<550&&result.t===result.best&&result.condition===100&&!result.drift)
+    assert(result.t>420&&result.t<440&&result.t===result.best&&result.condition===100&&!result.drift)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

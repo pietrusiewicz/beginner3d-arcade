@@ -13,7 +13,7 @@ async function test(){
     await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
     const errors=[]
     page.on('pageerror',err=>errors.push(err.message))
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.click('#go')
     await page.waitForFunction(()=>engine.context?.state==='running')
     await page.evaluate(()=>{
