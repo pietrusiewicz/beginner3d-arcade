@@ -11,7 +11,7 @@ assert(pose,'actual eligible terminal');
  time=21000;const stopped={...pose,x:terminal.x,z:terminal.z,speed:0,end:true,blocked:true};
  c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(requests,1);assert.equal(changed,false);assert(notice.textContent.includes('HTTP 504'));
  time+=29000;c.tick(stopped,net,()=>{changed=true});assert.equal(requests,1);assert(notice.textContent.includes('1 s'));
- time+=1000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(requests,2);assert.equal(changed,false);assert(notice.textContent.includes('Bez dalszych automatycznych prób'));
+ time+=1000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(requests,2);assert.equal(changed,false);assert(notice.textContent.includes('Bez dalszych prób tej drogi'));
  for(let i=0;i<5;i++){time+=12000;c.tick(stopped,net,()=>{changed=true})}
  assert.equal(requests,2);assert.equal(changed,false);console.log('Real DK63 terminal, simulated repeated HTTP 504: exactly one retry after 30s when stopped, no false continuation or further retry PASS');
 })().catch(e=>{console.error(e);process.exitCode=1});
