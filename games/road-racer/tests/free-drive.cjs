@@ -64,17 +64,71 @@ async function test(){
     assert(report.t===0&&report.s>=58&&report.state==='drive'&&!report.blocked&&report.maxMove<.09&&report.maxGap<3.71&&Math.abs(report.steer)<.01)
     await shot(sign<0?'free-left':'free-right')
   }
+  // Two real acute junctions previously reported a curb strike inside a
+  // connected arm. Apply steering in 10 ms steps from each OSM approach.
+  for(const [id,from,to,lead,until] of [[3337867570,10147104543,10147104542,10.75,16],[2480674783,3159322976,2480674781,10.25,30]]){
+    const turn=await p.evaluate(({id,from,to,lead,until})=>{
+      state='menu';start()
+      const a=roam.pose,n=[...roam.net.nodes].find(n=>n.id===id)
+      const arm=id=>n.edges.find(e=>e.u.id===id||e.v.id===id)
+      const e=arm(from),f=arm(to),dir=n===e.v?1:-1,sign=n===f.u?1:-1
+      const yaw=Math.atan2(-dir*e.dx,-dir*e.dz),aim=Math.atan2(-sign*f.dx,-sign*f.dz)
+      const delta=Math.atan2(Math.sin(aim-yaw),Math.cos(aim-yaw)),offset=Math.min(e.len-.3,20)
+      Object.assign(a,{edge:e,x:n.x-dir*offset*e.dx,z:n.z-dir*offset*e.dz,speed:8,yaw,view:yaw,bearing:yaw})
+      v=8
+      let maxMove=0,maxGap=0,turned=false
+      for(let i=0;i<450&&s<until&&!a.blocked;i++){
+        keys.clear()
+        if(v<8)keys.add('KeyW')
+        if(s>=offset-lead&&!turned){
+          if(Math.abs(a.yaw-yaw)<Math.abs(delta)-.12)keys.add(delta>0?'KeyA':'KeyD')
+          else turned=true
+        }
+        const {x,z}=a
+        step(.01)
+        maxMove=Math.max(maxMove,Math.hypot(a.x-x,a.z-z))
+        maxGap=Math.max(maxGap,roam.net.nearest(a.x,a.z,a.edge).gap)
+      }
+      keys.clear();draw()
+      return {id,s,v,blocked:a.blocked,onBranch:a.edge===f,maxMove,maxGap}
+    },{id,from,to,lead,until})
+    console.log(turn)
+    assert(turn.s>=until&&turn.onBranch&&!turn.blocked&&turn.v>7&&turn.maxMove<.09&&turn.maxGap<=3.70001)
+    await shot('junction-'+id)
+  }
+  const curb=await p.evaluate(()=>{
+    state='menu';start()
+    const a=roam.pose,e=a.edge
+    const test=(offset,speed)=>{
+      const yaw=Math.atan2(-e.dx,-e.dz)+offset
+      Object.assign(a,{x:e.u.x+e.dx*40-e.dz*3.69,z:e.u.z+e.dz*40+e.dx*3.69,
+        yaw,bearing:yaw,view:yaw,speed,edge:e,blocked:false})
+      v=Math.abs(speed)
+      const {x,z}=a
+      step(.01)
+      return {v,blocked:a.blocked,gap:roam.net.nearest(a.x,a.z,e).gap,move:Math.hypot(a.x-x,a.z-z)}
+    }
+    return [test(-.22,15),test(.22,-5),test(-1.5,15)]
+  })
+  console.log({curb})
+  for(const sample of curb.slice(0,2))assert(!sample.blocked&&sample.v>4&&sample.gap<=3.7&&sample.move<=.15)
+  assert(curb[2].blocked&&curb[2].v===0)
   const boundary=await p.evaluate(()=>{
+    state='menu';start()
     // Place a fixture before a real dead end. No test hooks in the game.
     const tip=[...roam.net.nodes].find(n=>n.edges.length===1&&n.edges[0].len>18)
     const e=tip.edges[0],dir=tip===e.v?1:-1,yaw=Math.atan2(-dir*e.dx,-dir*e.dz)
     Object.assign(roam.pose,{edge:e,x:tip.x-dir*e.dx*10,z:tip.z-dir*e.dz*10,speed:0,yaw,bearing:yaw,view:yaw})
+    draw()
+    const warning=document.querySelector('#free-street').textContent
     v=0;keys.clear();keys.add('KeyW')
     for(let i=0;i<300;i++)step(.01)
     keys.clear();draw()
-    return {tip:tip.id,gap:Math.hypot(tip.x-roam.pose.x,tip.z-roam.pose.z),end:roam.pose.end,v}
+    return {warning,tip:tip.id,gap:Math.hypot(tip.x-roam.pose.x,tip.z-roam.pose.z),end:roam.pose.end,v}
   })
   console.log(boundary)
+  assert.match(boundary.warning,/Koniec sieci|Droga niedostępna/)
+  assert.match(await p.textContent('#free-street'),/Zapora/)
   assert(boundary.end&&boundary.gap<.15&&boundary.v===0)
   await shot('free-end')
   await p.click('#free-turn');await p.waitForFunction(()=>roam.pose.turn===0)
