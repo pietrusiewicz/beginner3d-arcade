@@ -10,7 +10,7 @@ async function test(){
   await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   const errors=[],requests=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()))
-  await page.goto(site.url)
+  await page.goto(site.url+'?route=gizycko')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-02-goldap','40.25'))
   const open=async()=>{await page.click('#tab-routes');await page.click('#route-map-open');await page.click('#rr-preset-tab')}

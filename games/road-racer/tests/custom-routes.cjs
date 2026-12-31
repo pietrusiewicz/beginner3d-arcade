@@ -25,8 +25,8 @@ async function test(){
   const errors=[],requests=[]
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()))
   const url=site.url
-  await page.goto(url);await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
-  await page.click('#tab-routes');await page.click('#route-map-open')
+  await page.goto(url+'?route=gizycko');await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
+  await page.click('#tab-routes');await page.click('#route-map-open');await page.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
   assert(await page.locator('#rr-custom-panel').isVisible())
   assert(!await page.locator('#rr-custom-drive').isEnabled())
   async function clickNode(id){
@@ -72,7 +72,7 @@ async function test(){
   await page.click('#go');await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
   await page.keyboard.press('Escape')
   const paused=await page.evaluate(()=>({s,t,v,state,route:route.start}))
-  await page.click('#tab-routes');await page.click('#route-map-open')
+  await page.click('#tab-routes');await page.click('#route-map-open');await page.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
   assert.equal(await page.locator('#rr-custom-start').inputValue(),String(examples.at(-1)[0]))
   await page.click('#rr-custom-clear')
   await page.selectOption('#rr-custom-start',String(examples[0][0]))
@@ -81,7 +81,7 @@ async function test(){
   assert.deepEqual(await page.evaluate(()=>({s,t,v,state,route:route.start})),paused)
   assert(await page.locator('#route-map-picker').isVisible())
   await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>state),'pause')
-  await page.setViewportSize({width:390,height:844});await page.click('#tab-routes');await page.click('#route-map-open')
+  await page.setViewportSize({width:390,height:844});await page.click('#tab-routes');await page.click('#route-map-open');await page.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
   if(process.argv[2])await page.screenshot({path:process.argv[2]+'/custom-route-mobile.png'})
   await page.click('#rr-custom-clear')
   await page.selectOption('#rr-custom-start',String(examples[0][0]))

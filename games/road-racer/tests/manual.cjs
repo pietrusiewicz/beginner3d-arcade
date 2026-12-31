@@ -9,7 +9,7 @@ async function test(){
   p.on('pageerror',e=>errors.push(e.message))
   const url=pathToFileURL(__dirname+'/../index.html').href
   const shot=async n=>{if(process.argv[2])await p.screenshot({path:process.argv[2]+'/'+n+'.png'})}
-  await p.goto(url)
+  await p.goto(url+'?route=gizycko')
   await p.click('#tab-routes');await p.click('#route-map-open')
   await p.selectOption('#rr-area','wegorzewo')
   for(const id of [1821679454,1837862302]){
@@ -62,15 +62,15 @@ async function test(){
   console.log(result)
   assert(result.neutral.deviation<.15&&result.free.error<.0001)
   assert(result.free.deviation>1&&result.turned.deviation<result.free.deviation*.6)
-  await p.goto(url)
+  await p.goto(url+'?route=gizycko')
   await p.evaluate(()=>localStorage.setItem('rr-01','47'))
-  await p.reload()
+  await p.reload();await p.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   assert.equal(await p.evaluate(()=>best),0)
   await p.click('#go')
   await p.evaluate(()=>{step(countdown);s=lengthM-.1;v=14;t=41;step(.02)})
   await p.click('#tab-settings');await p.click('#assist')
   assert.equal(await p.evaluate(()=>best),47)
-  await p.reload()
+  await p.reload();await p.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   assert(await p.evaluate(()=>assisted&&best===47&&modeTime(route.recordKey)===47))
   await p.click('#tab-settings');await p.click('#assist');await p.click('#mouse');await p.click('#go')
   await p.mouse.move(600,400);await p.mouse.down();await p.waitForFunction(()=>v>4)

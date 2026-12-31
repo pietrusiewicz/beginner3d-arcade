@@ -13,7 +13,7 @@ async function test(){
     const capture=async name=>{
       if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+name+'.png'})
     }
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.click('#tab-settings');await page.click('#mouse')
     await capture('mouse-menu')
     await page.click('#go')

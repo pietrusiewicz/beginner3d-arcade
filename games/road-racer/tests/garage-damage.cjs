@@ -14,7 +14,7 @@ async function test(){
     const capture=async name=>{
       if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+name+'.png'})
     }
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.waitForFunction(()=>previous==='menu')
     assert.equal(await page.locator('canvas').count(),1)
     assert(await page.isVisible('#mouse')&&await page.isVisible('#preview canvas'))
@@ -24,7 +24,7 @@ async function test(){
     await page.click('[data-show="settings"]')
     await page.click('#mouse')
     await capture('settings')
-    await page.reload()
+    await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
     assert(await page.evaluate(()=>mouseMode))
     await page.click('[data-show="routes"]')
     await capture('routes')
@@ -74,7 +74,7 @@ async function test(){
     await page.click('#pause')
     await page.click('#tab-settings')
     await page.click('#touch-mode')
-    await page.reload()
+    await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
     for(const [width,height] of [[320,480],[844,390],[390,844]]){
       await page.setViewportSize({width,height})
       for(const tab of ['routes','settings','garage']){

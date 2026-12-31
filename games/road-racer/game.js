@@ -200,7 +200,7 @@ function switchDrive(area){
   if(state==='pause'&&!confirm('Zakończyć bieżącą jazdę i zmienić tryb?'))return
   const url=new URL(location.href)
   if(area)url.searchParams.set('free',area)
-  else url.searchParams.delete('free')
+  else {url.searchParams.delete('free');if(!url.searchParams.has('route'))url.searchParams.set('route','gizycko')}
   location.assign(url.href)
 }
 document.querySelectorAll('[data-free]').forEach(button=>button.onclick=()=>switchDrive(button.dataset.free))

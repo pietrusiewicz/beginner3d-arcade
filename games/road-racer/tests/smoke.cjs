@@ -12,7 +12,7 @@ async function test(){
     const capture=async name=>{
       if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+name+'.png'})
     }
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
     await capture('menu')
     await page.keyboard.press('Enter')
@@ -122,7 +122,7 @@ async function test(){
     await checkLayout()
     await capture('landscape')
     await page.setViewportSize({width:390,height:844})
-    await page.reload()
+    await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
     assert.equal(await page.evaluate(()=>best),result.best)
     await page.tap('#go')
     const gas=await page.locator('[data-key="KeyW"]').boundingBox()

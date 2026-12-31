@@ -6,7 +6,7 @@ Enter lub Start rozpoczyna próbę. W/S to gaz i hamulec, A/D sterują. Działaj
 
 ## Garaż, trasy i ustawienia
 
-Garaż pokazuje podgląd świata z bieżącej kamery, trasę, dystans, lokalny rekord i stan auta. Na pauzie można wznowić jazdę lub wystartować od nowa. Po mecie można powtórzyć odcinek. Zakładka Trasy zawiera wybór odcinka i lokalną mapę OSM. Ustawienia zapisują wybraną metodę sterowania w rr-controls. Klawiatura jest zawsze dostępna, a na małych ekranach i urządzeniach dotykowych pozostają przyciski ekranowe. Widok dotykowy można też włączyć na komputerze.
+Po otwarciu gry garaż pojawia się bez inicjalizowania WebGL. Wybierz trasę z listy albo mapy, lub wybierz obszar w Free Drive. Dopiero wtedy wczytujemy dane i budujemy scenę 3D. Po wczytaniu garaż pokazuje podgląd świata z bieżącej kamery, trasę, dystans, lokalny rekord i stan auta. Na pauzie można wznowić jazdę lub wystartować od nowa. Po mecie można powtórzyć odcinek. Zakładka Trasy zawiera wybór odcinka i lokalną mapę OSM. Ustawienia zapisują wybraną metodę sterowania w rr-controls. Klawiatura jest zawsze dostępna, a na małych ekranach i urządzeniach dotykowych pozostają przyciski ekranowe. Widok dotykowy można też włączyć na komputerze.
 
 ## Bariera i stan pojazdu
 
@@ -70,14 +70,14 @@ Wspólny pasek Arcade jest widoczny w menu, na pauzie i po mecie, nie podczas ja
 
 Przycisk „Otwórz mapę” w zakładce Trasy otwiera okno wyboru. Zakładka „Gotowe trasy” pokazuje punkty startowe czterech tras w rzeczywistym położeniu geograficznym (północ u góry). To schemat z węzłów OSM zapisanych w route.js i north.js, bez podkładu mapowego ani wprowadzonych zmyślonych dróg. Po kliknięciu punktu wyświetla się rzeczywisty przebieg odcinka z węzłów OSM, długość tej samej krzywej co w świecie gry i zapisany lokalnie rekord. Dopiero „Wybierz trasę” przełącza świat; na pauzie obowiązuje to samo potwierdzenie przerwania próby co w rozwijanej liście. Klawisze Tab, Enter i Escape działają w oknie; lista rozwijana pozostaje dostępna również wtedy, gdy przeglądarka nie obsługuje okien dialogowych. Brak zapytań sieciowych.
 
-Test: `node tests/route-picker.cjs screenshots`.
+Test: `node tests/route-picker.cjs screenshots`. Test `node tests/lazy-start.cjs screenshots` sprawdza pierwsze wejście bez ciężkich zasobów, osobne ładowanie mapy, Free Drive, obsługę błędu i start z pliku offline. Po każdej zmianie źródłowych danych tras lub kontekstu wykonaj `node split-context.cjs` i zapisz wygenerowane wyciągi regionalne oraz route-catalog.js. CI sprawdza ich aktualność.
 
 
 ## Własny odcinek z mapy OSM w Gołdapi i Węgorzewie
 
 Przełącznik obszaru oferuje też wycinek Węgorzewa 1,4 × 1,8 km. Dane z 30.12.2026, © OpenStreetMap contributors, ODbL 1.0. Pobierz https://api.openstreetmap.org/api/0.6/map.json?bbox=21.743,54.195,21.765,54.211 i uruchom `node import-road-graph.cjs map.json wegorzewo`. Plik weg-graph.js zawiera 354 węzły i 366 segmentów. Parametr area=wegorzewo rozróżnia własne trasy. Poprzednie URL Gołdapi działają bez tego parametru.
 
-Domyślna zakładka „Własna trasa” pokazuje rzeczywistą sieć drogową w wycinku Gołdapi (ok. 1,3 × 1,8 km). Kliknij najpierw punkt startu, potem metę na drodze lub wybierz węzły z listy klawiaturą. Algorytm Dijkstry liczy najkrótszy dopuszczalny ciąg odcinków OSM. Zielone węzły wskazują możliwe mety; kolorowa linia nie jest podkładem mapowym i pochodzi wyłącznie z grafu OSM. Po „Jedź tą trasą” gra wczytuje własny przebieg, buduje tor i minimapę, a rekord zapisuje oddzielnie dla kierunkowej pary start/meta oraz wersji grafu. Własne trasy nie naliczają XP. Nie ma połączenia z zewnętrznym serwisem w trakcie gry.
+W początkowym garażu otwiera się przegląd gotowych tras. Wybierz zakładkę „Własna trasa” i obszar (Gołdap lub Węgorzewo), aby pobrać lokalną sieć dróg. Obszary pozostają ograniczone do opisanych wycinków. Kliknij najpierw punkt startu, potem metę na drodze lub wybierz węzły z listy klawiaturą. Algorytm Dijkstry liczy najkrótszy dopuszczalny ciąg odcinków OSM. Zielone węzły wskazują możliwe mety; kolorowa linia nie jest podkładem mapowym i pochodzi wyłącznie z grafu OSM. Po „Jedź tą trasą” gra wczytuje własny przebieg, buduje tor i minimapę, a rekord zapisuje oddzielnie dla kierunkowej pary start/meta oraz wersji grafu. Własne trasy nie naliczają XP. Nie ma połączenia z zewnętrznym serwisem w trakcie gry.
 
 Dane: [źródłowy wycinek OSM](https://api.openstreetmap.org/api/0.6/map.json?bbox=22.280,54.287,22.300,54.303), 341 węzłów, 49 ways, 351 odcinków. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Każdy zachowany węzeł i way ma ID, wersję, współrzędne lub odcinki; ways zachowują datę edycji, nazwę oraz kierunek. Wyciąg można odtworzyć z odpowiedzi API przez `node import-road-graph.cjs map.json`, bez danych osobowych edytorów ani pozostałych elementów mapy. Przy aktualizacji geometrii należy zwiększyć numer wersji grafu (i wersję cache w HTML), by nie mieszać rekordów.
 

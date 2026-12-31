@@ -11,7 +11,7 @@ async function test(){
     const page=await browser.newPage({viewport:{width:960,height:540}})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.goto(pathToFileURL(__dirname+'/../index.html').href)
+    await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
     await page.click('#tab-routes')
     await page.selectOption('#route-select','wegorzewo')
     await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='wegorzewo'&&previous==='menu')

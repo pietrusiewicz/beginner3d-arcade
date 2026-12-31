@@ -1,6 +1,6 @@
 // Local, bidirectional OSM component. No route synthesis or camera-relative turns.
 function freeNetwork(graph){
-  const first=graph===WEG_GRAPH?[1954828859,2010658607]:[1850364851,1850364840]
+  const first=graph.city==='Węgorzewo'?[1954828859,2010658607]:[1850364851,1850364840]
   const kx=111195*Math.cos(lat*Math.PI/180)
   const nodes=new Map(graph.nodes.map(([id,,x,y])=>[id,{id,x:(x-lon)*kx,z:(lat-y)*111195,edges:[]}]))
   for(const w of graph.ways)if(w.direction===0)for(const [a,b] of w.segments){

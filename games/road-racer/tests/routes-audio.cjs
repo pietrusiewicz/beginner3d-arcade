@@ -13,10 +13,10 @@ async function test(){
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>requests.push(r.url()))
   const url=pathToFileURL(__dirname+'/../index.html').href
-  await page.goto(url)
+  await page.goto(url+'?route=gizycko')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-01','101.25'))
-  await page.reload()
+  await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   assert.equal(await page.evaluate(()=>best),101.25)
   let reports=[]
   for(const id of ['gizycko','goldap','olecko']){
@@ -87,7 +87,7 @@ async function test(){
   await page.click('#tab-routes');await page.selectOption('#route-select','gizycko')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='gizycko'&&previous==='menu')
   assert.equal(await page.evaluate(()=>best),expected)
-  await page.locator('#sound-volume').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.reload()
+  await page.locator('#sound-volume').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   assert.equal(await page.locator('#sound-volume').inputValue(),'24')
   // Pause: cancel keeps the exact current run; confirmation rebuilds new route.
   await page.click('#go');await advanceGrid(page);await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
@@ -115,7 +115,7 @@ async function test(){
   assert(requests.every(u=>u.startsWith('file:')||u.startsWith('data:')))
   const fallback=await browser.newPage()
   await fallback.addInitScript(()=>{Object.defineProperty(window,'AudioContext',{value:undefined});Object.defineProperty(window,'webkitAudioContext',{value:undefined})})
-  await fallback.goto(url)
+  await fallback.goto(url+'?route=gizycko')
   await fallback.click('#go');await advanceGrid(fallback);await fallback.keyboard.down('w')
   await fallback.waitForFunction(()=>v>2)
   assert(await fallback.evaluate(()=>!engine.available&&state==='drive'))
