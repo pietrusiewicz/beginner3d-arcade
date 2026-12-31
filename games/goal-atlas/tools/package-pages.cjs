@@ -18,3 +18,10 @@ for (const path of [
 // Standalone build owns a copy of the one source asset; source repository keeps it shared.
 cpSync(resolve(root,"../../assets/arcade-gait.js"),resolve(site,"assets/arcade-gait.js"));
 const page=resolve(site,"index.html");writeFileSync(page,readFileSync(page,"utf8").replace("../../assets/arcade-gait.js","assets/arcade-gait.js"));
+
+// Standalone export carries the canonical shared header alongside local assets.
+cpSync(resolve(root,"../../assets/arcade-header.css"),resolve(site,"assets/arcade-header.css"));
+for(const name of ["career.html","index.html"]){
+  const html=resolve(site,name);
+  writeFileSync(html,readFileSync(html,"utf8").replace("../../assets/arcade-header.css","assets/arcade-header.css"));
+}
