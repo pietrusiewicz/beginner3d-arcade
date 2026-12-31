@@ -16,7 +16,8 @@ choose(selected);
 function time(m){m=Math.floor(m);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");}
 function start(){trip=routes[$("route-choice").value];const t=transports[selected];state={wallet:trip.budget-t.cost,minutes:t.arrival,done:{map:false,museum:false,photo:false},paused:false,x:points[0].x+10,z:points[0].z-2};$("journey-title").textContent=t.name+" do Lipawy";$("journey-route").textContent=selected==="plane"?trip.air:trip.land;$("journey-info").textContent="Koszt w grze: "+t.cost+" € · Przyjazd: "+time(t.arrival);$("vehicle").textContent=t.icon;screen("journey");clearTimeout(journeyTimer);journeyTimer=setTimeout(arrive,4100);}
 $("depart").addEventListener("click",start);$("skip").addEventListener("click",arrive);
-function clearWorld(){if(document.pointerLockElement)document.exitPointerLock();drag=null;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});renderer.dispose();renderer.domElement.remove();renderer=null;}}
+let mapStream=null;
+function clearWorld(){mapStream?.dispose();mapStream=null;if(document.pointerLockElement)document.exitPointerLock();drag=null;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});renderer.dispose();renderer.domElement.remove();renderer=null;}}
 function arrive(){if(mode!=="journey")return;clearTimeout(journeyTimer);screen("play");try{build();hud();last=performance.now();frame=requestAnimationFrame(loop);open("WITAJ W LIPAWIE","Dzień dobry, podróżniku!","Masz trzy atrakcje i czas do 17:00. Spacerujesz po fragmencie centrum Lipawy, z rzeczywistymi obrysami budynków i dróg z OpenStreetMap. Wysokości i wygląd są stylizowane. Ruszaj w stronę mapy, muzeum albo portu. Wróć do pomarańczowego punktu na mapie. Na komputerze kliknij raz w widok, potem ruszaj myszą bez przytrzymywania. Esc zwalnia kursor.",[["Zwiedzam",close]]);}catch(e){clearWorld();open("PROBLEM Z GRAFIKĄ","Nie można uruchomić 3D","Sprawdź, czy przeglądarka obsługuje WebGL. Możesz wrócić do wyboru podróży.",[["Powrót",()=>{close();screen("menu");}]]);}}
 function mat(color){return new THREE.MeshStandardMaterial({color,roughness:.92});}
 function mesh(g,c,x,y,z,parent=scene){const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);parent.add(m);return m;}
@@ -25,11 +26,11 @@ function cylinder(r1,r2,h,c,x,y,z,parent,n=10){return mesh(new THREE.CylinderGeo
 function person(x,z,coat,hero=false){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.42,.36,.83,coat,0,1.33,0,g);mesh(new THREE.SphereGeometry(.31,10,8),0xecc5a3,0,2.03,0,g);mesh(new THREE.SphereGeometry(.33,10,6,0,Math.PI*2,0,Math.PI*.50),0x594236,0,2.04,0,g);for(const n of [-1,1]){const l=box(.23,.75,.22,0x243b50,n*.19,.40,0,g);box(.28,.18,.42,0x443832,n*.19,.10,-.08,g);box(.19,.65,.22,coat,n*.52,1.31,0,g);if(hero)legs.push(l);}if(hero){box(.66,.7,.28,0xd78c45,0,1.33,.42,g);box(.54,.18,.32,0xc67334,0,1.63,.43,g);}return g;}
 function marker(p){cylinder(.25,.25,2.7,0x576369,p.x,1.35,p.z);mesh(new THREE.OctahedronGeometry(.63),p.color,p.x,3.05,p.z);cylinder(1.8,1.8,.045,p.color,p.x,.03,p.z);}
 function build(){
- clearWorld();legs=[];cameraZoom=1;cameraTarget=1;heading=0;pitch=0;lastUnlock=-Infinity;$("world").dataset.mouseLocked="false";$("look-help").textContent=idleHelp;scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd4e4);scene.fog=new THREE.Fog(0x9bd4e4,160,440);
+ clearWorld();legs=[];cameraZoom=1;cameraTarget=1;heading=0;pitch=0;lastUnlock=-Infinity;$("world").dataset.mouseLocked="false";$("look-help").textContent=idleHelp;scene=new THREE.Scene();scene.background=new THREE.Color(0x9bd4e4);scene.fog=new THREE.Fog(0x9bd4e4,85,118);
  camera=new THREE.PerspectiveCamera(62,1,.1,500);
  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.4));$("world").appendChild(renderer.domElement);
  scene.add(new THREE.HemisphereLight(0xffefd7,0x496b66,2));const sun=new THREE.DirectionalLight(0xffdfaf,2.2);sun.position.set(-30,60,-16);scene.add(sun);
- HolidayMap.render(scene);HolidayMap.minimap($("map-svg"));points.forEach(marker);
+ mapStream=HolidayMap.render(scene,state.x,state.z);HolidayMap.minimap($("map-svg"));points.forEach(marker);
  player=person(state.x,state.z,0x2b6477,true);resize();
 }
 function resize(){if(!renderer||mode!=="play")return;const w=$("world").clientWidth,h=$("world").clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}window.addEventListener("resize",resize);
@@ -57,7 +58,7 @@ function loop(now){if(mode!=="play"||!renderer)return;const dt=Math.min(.10,(now
  else {camera.lookAt(state.x+forwardX*4,2.06+Math.tan(pitch)*6,state.z+forwardZ*4);}
  camera.near=first?.08:.18;camera.updateProjectionMatrix();
  $("world").dataset.camera=first?"fpp":"tpp";$("world").dataset.avatar=String(player.visible);$("world").dataset.yaw=heading.toFixed(5);$("world").dataset.pitch=pitch.toFixed(5);$("camera-mode").textContent=cameraTarget===0?"FPP":"TPP";
- renderer.render(scene,camera);frame=requestAnimationFrame(loop);}
+ mapStream?.update(state.x,state.z);renderer.render(scene,camera);frame=requestAnimationFrame(loop);}
 function open(k,t,s,actions){if(document.pointerLockElement)document.exitPointerLock();drag=null;state.paused=true;keys.clear();$("dialog-kicker").textContent=k;$("dialog-title").textContent=t;$("dialog-text").textContent=s;$("dialog-actions").replaceChildren();actions.forEach(([label,fn])=>{const b=document.createElement("button");b.textContent=label;b.addEventListener("click",fn);$("dialog-actions").append(b);});if(!$("dialog").open)$("dialog").showModal();}
 function close(){$("dialog").close();if(state)state.paused=false;keys.clear();}
 $("dialog").addEventListener("cancel",e=>{e.preventDefault();close();});
