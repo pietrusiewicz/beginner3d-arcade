@@ -17,3 +17,7 @@ Open `index.html` in Chromium/Chrome; standalone game assets are in this folder 
 
 ## Road surfaces
 The Road Racer-inspired original periodic asphalt, cobblestone, paving and gravel materials use existing OSM way centerlines and widths unchanged. The road-style.js metadata table preserves the actual surface tags for 99 of 134 road/path ways from the original OSM XML snapshot; missing surfaces, inline sidewalk widths, curb bands and lane paint are illustrative. Mapped separately tagged sidewalks are rendered as their own paths, not duplicated. Narrow one-way roads and pedestrian paths have no invented lane stripes. Road style changes only rendering, not walking/collision geometry.
+
+
+## Playable air journey
+Choose Samolot to start in a fictional departure terminal from first-person view. Walk to check-in, confirm the boarding pass, and enter gate A12. In the simulated Riga transfer terminal, check the onward gate B04 and board to arrive in the existing Lipawa scene. Airport layouts, gate identifiers, flight itinerary and signs are game-only illustrative content, not real aviation advice or schedules. The terminals use original local 3D geometry with no external airport data; OSM attribution applies only in Lipawa. The city clock starts at the same simulated arrival time and the transport price is charged once. Skip the terminals at any time using the visible button, or restart from Pause. Car and coach retain the original journey flow.

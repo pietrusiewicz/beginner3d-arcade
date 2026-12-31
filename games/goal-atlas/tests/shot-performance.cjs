@@ -4,6 +4,8 @@ const assert=require("node:assert/strict");
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const server=http.createServer((req,res)=>{
+  const pathname=new URL(req.url,"http://127.0.0.1").pathname;
+  if(pathname==="/assets/arcade-gait.js"){res.writeHead(200,{"Content-Type":"text/javascript"});res.end(fs.readFileSync(path.resolve(root,"../../assets/arcade-gait.js")));return;}
   const file=path.resolve(root,"."+new URL(req.url,"http://127.0.0.1").pathname);
   if(!file.startsWith(root+path.sep)){res.writeHead(404);res.end();return;}
   const types={".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml",".json":"application/json",".webp":"image/webp"};

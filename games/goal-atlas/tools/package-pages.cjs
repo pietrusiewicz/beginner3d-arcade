@@ -1,5 +1,5 @@
 // Build only the game's public files. Never overwrite an existing directory.
-const { mkdirSync, cpSync } = require("node:fs");
+const { mkdirSync, cpSync, readFileSync, writeFileSync } = require("node:fs");
 const { resolve } = require("node:path");
 const root = resolve(__dirname, "..");
 const site = resolve(root, "_site");
@@ -14,3 +14,7 @@ for (const path of [
 ]) {
   cpSync(resolve(root, path), resolve(site, path), {recursive:true});
 }
+
+// Standalone build owns a copy of the one source asset; source repository keeps it shared.
+cpSync(resolve(root,"../../assets/arcade-gait.js"),resolve(site,"assets/arcade-gait.js"));
+const page=resolve(site,"index.html");writeFileSync(page,readFileSync(page,"utf8").replace("../../assets/arcade-gait.js","assets/arcade-gait.js"));
