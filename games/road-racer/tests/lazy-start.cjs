@@ -1,6 +1,7 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
 const {localGameServer}=require('./local-test-server.cjs')
+const {openWorld,launchWorld}=require('./world-menu-fixture.cjs')
 const fs=require('node:fs')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
@@ -92,7 +93,14 @@ async function test(){
   await checkMap(page,'goldap')
   await page.keyboard.press('Escape')
   requested.length=0
-  await page.click('#tab-free');await page.click('[data-free=goldap]');await garage(page,'**/*free=goldap')
+  await openWorld(page)
+  none('global-areas.js','online-signs.js','three.min.js','road-graph.js','weg-graph.js','world.js')
+  await launchWorld(page);await garage(page,'**/*free=online*')
+  assert(await page.evaluate(()=>freeGraph.onlineArea&&roam&&previous==='menu'))
+  assert(files().includes('global-areas.js')&&files().includes('online-signs.js')&&files().includes('stream-rolling-controller.js'))
+  none('road-graph.js','weg-graph.js','context-goldap.js','context-wegorzewo.js')
+  requested.length=0
+  await page.goto(site.url+'?free=goldap');await garage(page,'**/*free=goldap')
   assert(await page.evaluate(()=>freeGraph.city==='Gołdap'&&roam&&previous==='menu'))
   assert(files().includes('road-graph.js')&&files().includes('context-goldap.js')&&files().includes('osm-scene-kit.js'))
   none('weg-graph.js','context.js','context-dk63.js','context-wegorzewo.js','relief-data.js')
