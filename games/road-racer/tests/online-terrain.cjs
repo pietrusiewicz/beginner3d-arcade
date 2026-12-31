@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
 const {localGameServer}=require('./local-test-server.cjs')
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path')
-const out=path.resolve(process.argv[2])
+const out=path.resolve(process.argv[2]),gateway=process.env.RR_SIMULATE_GATEWAY504==='1'
 function choose(file){
  const {bounds:b,elements}=JSON.parse(fs.readFileSync(path.join(out,file+'.json')))
  const nodes=new Map(elements.filter(e=>e.type==='node').map(n=>[n.id,n]))
@@ -43,7 +43,7 @@ async function main(){
     p.setDefaultTimeout(16000)
     const errors=[],tiles=[]
     p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
-    p.on('console',m=>{if(m.type()==='error'&&!unavailable)errors.push(m.text().slice(0,320))})
+    p.on('console',m=>{if(m.type()==='error'&&!unavailable&&!(gateway&&/504/.test(m.text())))errors.push(m.text().slice(0,320))})
     let queries=0,unavailable=false
     await p.route('**/*',async r=>{
      const req=r.request(),url=req.url()
@@ -53,6 +53,7 @@ async function main(){
       const q=new URLSearchParams(req.postData()).get('data')
       const box=q.match(/way\(([-.\d,]+)\)/)[1].split(',').map(Number)
       queries++
+      if(gateway&&queries===2)return r.fulfill({status:504,headers:{'Access-Control-Allow-Origin':'*'}})
       return r.fulfill({json:{elements:extract(box)},headers:{'Access-Control-Allow-Origin':'*'}})
      }
      if(url.startsWith('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/')){
@@ -85,17 +86,24 @@ async function main(){
     await click(mobile?'#touch-mode':'#keyboard');await click('#go');await p.waitForFunction(()=>state==='drive')
     const tag=path.join(out,name+(mobile?'-mobile':'-desktop'))
     await p.screenshot({path:tag+'.png'})
-    const result=await p.evaluate(async()=>{
+    const result=await p.evaluate(async(gateway)=>{
      const p=roam.pose,grid=driveDEM.grid
      const raw=Date.now;Date.now=()=>raw()+11000
      const old=roam.net
      const before=[p.x,p.z,grid.sample(p.x,p.z)]
      OnlineRollingController.tick({...p,speed:5},old,roam.extend)
+     if(gateway){
+      for(let i=0;i<120&&!document.querySelector('#rr-stream-status')?.textContent.includes('HTTP 504');i++)await new Promise(r=>setTimeout(r,40))
+      if(old!==roam.net||!document.querySelector('#rr-stream-status')?.textContent.includes('HTTP 504'))throw Error('Missing 504 state')
+      Date.now=()=>raw()+39000;OnlineRollingController.tick({...p,speed:0,end:true},old,roam.extend)
+      if(old!==roam.net||!document.querySelector('#rr-stream-status')?.textContent.includes('HTTP 504'))throw Error('Retry too soon')
+      Date.now=()=>raw()+45000;OnlineRollingController.tick({...p,speed:0,end:true},old,roam.extend)
+     }
      for(let i=0;i<120&&old===roam.net;i++)await new Promise(r=>setTimeout(r,40))
      Date.now=raw
      const after=[p.x,p.z,driveDEM.grid.sample(p.x,p.z)]
      return {before,after,added:roam.net.roads.size-old.roads.size,notice:document.querySelector('#rr-stream-status')?.textContent}
-    })
+    },gateway)
     console.log(result);assert(result.added>0);assert.deepEqual(result.before,result.after)
     const cdp=mobile?await p.context().newCDPSession(p):null
     if(mobile){
@@ -126,7 +134,7 @@ async function main(){
     else await p.keyboard.up('w')
     await p.screenshot({path:tag+'-drive.png'})
     console.log(stats);assert(stats.meshGap<.002&&stats.gap<.001&&stats.clear>1&&stats.max>stats.min)
-    assert.equal(queries,2);assert.equal(tiles.length,4);assert.deepEqual(errors,[])
+    assert.equal(queries,gateway?3:2);assert.equal(tiles.length,4);assert.deepEqual(errors,[])
     await click('#free-turn')
     await p.waitForFunction(()=>!roam.pose.turn&&roam.pose.speed===0)
     await p.waitForTimeout(700)
