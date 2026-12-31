@@ -11,7 +11,11 @@ assert(pose,'actual eligible terminal');
  time=21000;const stopped={...pose,x:terminal.x,z:terminal.z,speed:0,end:true,blocked:true};
  c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(requests,1);assert.equal(changed,false);assert(notice.textContent.includes('HTTP 504'));
  time+=29000;c.tick(stopped,net,()=>{changed=true});assert.equal(requests,1);assert(notice.textContent.includes('1 s'));
- time+=1000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(requests,2);assert.equal(changed,false);assert(notice.textContent.includes('Bez dalszych automatycznych prób'));
+ time+=1000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(requests,2);assert.equal(changed,false);assert(notice.textContent.includes('Bez dalszych prób tej drogi'));
  for(let i=0;i<5;i++){time+=12000;c.tick(stopped,net,()=>{changed=true})}
  assert.equal(requests,2);assert.equal(changed,false);console.log('Real DK63 terminal, simulated repeated HTTP 504: exactly one retry after 30s when stopped, no false continuation or further retry PASS');
+ // A cached OSM tile does not bypass backoff when it is the real DEM provider that failed.
+ let dem=0;ctx.window.driveDEM={ensure:async()=>{dem++;throw Error('DEM HTTP 504')}};ctx.GlobalAreas.cachedAdjacent=()=>tile;clockReset();
+ function clockReset(){tile.time=time-20000;c.init(tile)}
+ c.tick(pose,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(dem,1);assert.equal(requests,2);time+=1000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(dem,1);time+=29000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(dem,2);assert.equal(requests,2);assert(!changed);console.log('Cached road + unavailable DEM: one delayed retry, no 504 hammering or false road extension PASS');
 })().catch(e=>{console.error(e);process.exitCode=1});
