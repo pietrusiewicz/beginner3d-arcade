@@ -34,10 +34,62 @@ async function test(){
   await shot('lazy-menu')
   await page.click('#tab-routes');await page.click('#route-map-open')
   none('three.min.js','road-graph.js','weg-graph.js','world.js')
-  await page.click('#rr-custom-tab');await page.selectOption('#rr-area','wegorzewo')
-  await page.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
+  async function checkMap(p,area){
+   await p.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
+   assert.equal(await p.inputValue('#rr-area'),area)
+   assert(await p.isHidden('#rr-map-notice'))
+   const paths=await p.locator('#rr-custom-roads path').evaluateAll(list=>list.filter(el=>{
+    const r=el.getBoundingClientRect()
+    return el.getTotalLength()>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(el).visibility==='visible'
+   }).length)
+   const id=area==='wegorzewo'?1821679454:1682532551
+   assert(paths>0&&await p.isVisible('[data-node="'+id+'"]'))
+   console.log(area,paths,'visible paths',await p.locator('#rr-custom-nodes circle').count(),'nodes')
+  }
+  await page.click('#rr-custom-tab')
+  await checkMap(page,'wegorzewo')
   assert(files().includes('weg-graph.js'));none('road-graph.js','context-wegorzewo.js','world.js')
   await shot('lazy-custom-wegorzewo')
+  const phone=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  await site.restrict(phone)
+  phone.on('pageerror',e=>errors.push(e.message))
+  await phone.goto(site.url);await phone.tap('#tab-routes')
+  async function openCustom(){
+   await phone.tap('#route-map-open');await phone.tap('#rr-custom-tab')
+  }
+  // Hold a real response across a close and reopen, then switch mid-load.
+  let release
+  const gate=new Promise(resolve=>{release=resolve})
+  await phone.route('**/weg-graph.js*',async r=>{await gate;await r.continue()},{times:1})
+  const pending=phone.waitForRequest('**/weg-graph.js*')
+  await openCustom();await pending
+  assert(await phone.isVisible('#rr-map-notice'))
+  assert.match(await phone.textContent('#rr-map-notice'),/Wczytywanie/)
+  if(process.argv[2])await phone.screenshot({path:process.argv[2]+'/map-loading.png'})
+  await phone.tap('#route-map-close');await openCustom()
+  release()
+  await checkMap(phone,'wegorzewo')
+  if(process.argv[2])await phone.screenshot({path:process.argv[2]+'/map-phone.png'})
+  const hold=new Promise(resolve=>{release=resolve})
+  await phone.route('**/road-graph.js*',async r=>{await hold;await r.continue()},{times:1})
+  const loading=phone.waitForRequest('**/road-graph.js*')
+  await phone.selectOption('#rr-area','goldap');await loading
+  await phone.selectOption('#rr-area','wegorzewo')
+  await checkMap(phone,'wegorzewo')
+  const arrived=phone.waitForFunction(()=>typeof RR_OSM_GRAPH!=='undefined')
+  release();await arrived
+  await checkMap(phone,'wegorzewo')
+  await phone.selectOption('#rr-area','goldap')
+  await checkMap(phone,'goldap')
+  await phone.tap('#route-map-close');await openCustom()
+  await checkMap(phone,'goldap')
+  await phone.close()
+  await page.route('**/road-graph.js*',r=>r.abort(),{times:1})
+  await page.selectOption('#rr-area','goldap')
+  await page.locator('#rr-map-retry').waitFor({state:'visible'})
+  if(process.argv[2])await shot('map-error')
+  await page.click('#rr-map-retry')
+  await checkMap(page,'goldap')
   await page.keyboard.press('Escape')
   requested.length=0
   await page.click('#tab-free');await page.click('[data-free=goldap]');await garage(page,'**/*free=goldap')
