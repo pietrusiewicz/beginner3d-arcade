@@ -65,7 +65,7 @@
   await boot.script('context-'+region+'.js')
   await boot.script('scenery.js');await boot.script('signs.js')
   if(region==='dk63'){await boot.script('relief-data.js');await boot.script('relief.js')}
-  if(region==='dk63'||freeGraph)await boot.script('houses.js')
+  if(region==='dk63'||freeGraph){await boot.script('../../assets/osm-scene-kit.js');await boot.script('houses.js')}
   show('Budowanie drogi, terenu i samochodu…')
   // Let the browser paint the loading phase before CPU-heavy world creation.
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
