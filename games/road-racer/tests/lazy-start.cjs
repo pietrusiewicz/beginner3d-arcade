@@ -95,8 +95,8 @@ async function test(){
   requested.length=0
   await openWorld(page)
   none('global-areas.js','online-signs.js','three.min.js','road-graph.js','weg-graph.js','world.js')
-  await launchWorld(page);await garage(page,'**/*free=online*')
-  assert(await page.evaluate(()=>freeGraph.onlineArea&&roam&&previous==='menu'))
+  await launchWorld(page);await ready();await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='drive')
+  assert(await page.evaluate(()=>freeGraph.onlineArea&&roam&&state==='drive'))
   assert(files().includes('global-areas.js')&&files().includes('online-signs.js')&&files().includes('stream-rolling-controller.js'))
   none('road-graph.js','weg-graph.js','context-goldap.js','context-wegorzewo.js')
   requested.length=0
@@ -120,7 +120,7 @@ async function test(){
   await portable.goto(pathToFileURL(__dirname+'/../index.html').href)
   await portable.locator('#rr-loading').waitFor({state:'hidden'})
   assert(await portable.locator('.rr-menu-preview').isVisible())
-  await portable.click('#go');await garage(portable,'**/*route=gizycko')
+  await portable.click('#tab-routes');await portable.click('#go');await garage(portable,'**/*route=gizycko')
   assert(await portable.evaluate(()=>route.id==='gizycko'&&previous==='menu'))
   console.log('Lazy initial menu, explicit map-area loading, Free Drive, recovery from missing asset, portable offline start OK')
  }finally{await browser.close();await site.close()}
