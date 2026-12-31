@@ -18,4 +18,47 @@ assert(pose,'actual eligible terminal');
  let dem=0;ctx.window.driveDEM={ensure:async()=>{dem++;throw Error('DEM HTTP 504')}};ctx.GlobalAreas.cachedAdjacent=()=>tile;clockReset();
  function clockReset(){tile.time=time-20000;c.init(tile)}
  c.tick(pose,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(dem,1);assert.equal(requests,2);time+=1000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(dem,1);time+=29000;c.tick(stopped,net,()=>{changed=true});await new Promise(r=>setImmediate(r));assert.equal(dem,2);assert.equal(requests,2);assert(!changed);console.log('Cached road + unavailable DEM: one delayed retry, no 504 hammering or false road extension PASS');
+ // Actual DK63 A -> B. A car can touch the stop plane well off the node centre.
+ ctx.requestIdleCallback=ctx.window.requestIdleCallback;
+ delete ctx.window.driveDEM;delete ctx.GlobalAreas.cachedAdjacent;
+ const nextTile=vm.runInNewContext(read('rolling-demo-b.js')+';window.RollingDemoTile',{window:{}});
+ const tip=[...net.nodes].find(n=>n.id===14288914037),edge=tip.edges[0];
+ const ux=(tip.x-edge.u.x)/edge.len,uz=(tip.z-edge.u.z)/edge.len;
+ const forward=Math.atan2(-ux,-uz);
+ const ahead=[...net.nodes].find(n=>{
+  const d=Math.hypot(n.x-tip.x,n.z-tip.z);
+  return d>110&&d<175;
+ });
+ assert(ahead);
+ for(const offset of [-1.5,1.5]){
+  clockReset();
+  const calls=[];
+  ctx.GlobalAreas.adjacent=async(center,base,signal,id)=>{
+   calls.push(id);
+   if(calls.length===1)throw Error('HTTP 504');
+   return nextTile;
+  };
+  const entry={x:ahead.x,z:ahead.z,yaw:forward,speed:14,edge:ahead.edges[0]};
+  const stop={x:tip.x-.05*ux+offset*uz,z:tip.z-.05*uz-offset*ux,yaw:forward,speed:0,edge,end:true,blocked:true};
+  const hit=network=>network.nearest(stop.x+.1*ux,stop.z+.1*uz,edge);
+  assert(net.nearest(stop.x,stop.z,edge).gap<net.limit&&hit(net).end);
+  assert.equal(c.candidate(entry,net,[tile]).id,tip.id);
+  let joined;
+  const apply=t=>{
+   const tx=c.prepare(t,edge);
+   joined=ctx.freeNetwork(tx.data.graph);tx.commit();
+   return {ms:1};
+  };
+  c.tick(entry,net,apply);await new Promise(r=>setImmediate(r));
+  assert.deepEqual(calls,[tip.id]);assert(!joined);
+  time+=29000;c.tick(stop,net,apply);assert.equal(calls.length,1);assert(!joined);
+  time+=1000;c.tick(stop,net,apply);await new Promise(r=>setImmediate(r));
+  assert.deepEqual(calls,[tip.id,tip.id],'off-axis stop must retry the same seam');
+  assert(joined,notice.textContent);
+  const matched=[...joined.roads].find(e=>e.id===edge.id&&e.u.id===edge.u.id&&e.v.id===tip.id);
+  assert(matched&&!joined.nearest(stop.x+.1*ux,stop.z+.1*uz,matched).end);
+  assert(!c.candidate(stop,net,[tile],id=>id===tip.id));
+  assert(!c.candidate({...stop,yaw:forward+Math.PI},net,[tile]));
+  console.log('DK63 prefetch',Math.round(Math.hypot(entry.x-tip.x,entry.z-tip.z)),'m, offset',offset,'m, 504 then verified continuation PASS');
+ }
 })().catch(e=>{console.error(e);process.exitCode=1});
