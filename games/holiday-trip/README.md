@@ -1,9 +1,16 @@
 # Holiday Trip Simulator
 
-First playable test itinerary: Elbląg → Lipawa (Liepāja, Latvia). The compact low-poly town is an original fictional setting inspired by the Baltic coast, not a reconstruction. The game uses an extensible itinerary model. Transport prices, times, transfer and pocket money are fictional game mechanics, not real travel advice.
+First playable test itinerary: Elbląg → Lipawa (Liepāja, Latvia). Travel options, costs, quest placement, timetable, building appearance and unsurveyed heights are game mechanics, not real travel advice. The walkable central district uses actual street centerlines, building footprints and water/green polygons from OpenStreetMap.
+
+## Offline geographic data
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), data licensed under [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+The local machine-readable derived extract is `liepaja-map.js`, containing source OSM way IDs, clipped coordinates, bounds and height provenance. Downloaded 2026-12-31 from [the OSM map API](https://api.openstreetmap.org/api/0.6/map?bbox=20.9955,56.5085,21.0105,56.5165); clipped to bbox west 20.9990, south 56.5100, east 21.0058, north 56.5146. Equirectangular local coordinates in metres (north is -Z). The render includes 134 mapped road/path ways, 176 building footprints, one water polygon and 13 green polygons. Building heights use OSM height or levels where present, otherwise an explicit estimate. Street widths use tags where present, otherwise approximate class widths. Building colors, windows, roofs and terrain are stylized; not a photoreal survey. No real-time map service is called by the game. To regenerate from the original OSM XML export, run `python3 games/holiday-trip/build-map.py downloaded-map.osm`. The extracted OSM database is licensed under ODbL 1.0.
+
+## Play
 
 Choose car, coach or plane, explore freely and optionally complete three activities in any order: information board, museum (8 €) and a simulated souvenir photo. Finish at the departure point before 17:00. No physical camera, accounts, API or music is used.
 
-WASD/arrows move, E interacts, V or the mouse wheel changes the camera from third person to first person. Visible camera buttons and directional controls work by touch. Esc pauses. Retry resets the trip.
+WASD/arrows move relative to your camera. Drag the 3D view to look around, or click Mysz for optional pointer lock (Esc releases it); J/L turn and I/K tilt without a mouse. V or the mouse wheel changes from third person to first person. Visible camera buttons and directional controls work by touch. E interacts. Esc pauses. Retry resets the trip.
 
 Open `index.html` in Chromium/Chrome; standalone game assets are in this folder and the MIT-licensed local Three.js dependency is reused from `../road-racer/vendor/`. At Arcade root, run `python3 -m http.server 8000`, then open `http://localhost:8000/games/holiday-trip/`. Targeted integration test: `python3 games/holiday-trip/test_game.py` (Python Playwright and installed Chromium or Google Chrome on Windows).
