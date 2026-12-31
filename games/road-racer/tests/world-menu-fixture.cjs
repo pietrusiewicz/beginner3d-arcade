@@ -21,7 +21,7 @@ async function launchWorld(page){
  assert(await page.locator('#rr-world-play').isDisabled());assert(await page.locator('#rr-global-area-generate').isDisabled())
  await page.click('#rr-area-advanced summary');await page.fill('#rr-global-center',center[1]+', '+center[0]);await page.click('#rr-global-jump');await page.click('#rr-area-advanced summary');await page.locator('#rr-global-map').click()
  assert(await page.locator('#rr-world-play').isDisabled());assert.equal(calls,0)
- await page.click('#rr-global-area-generate');await page.waitForFunction(()=>!document.querySelector('#rr-world-play').disabled);assert.equal(calls,1)
+ await page.selectOption('#rr-prepared-coverage','1');await page.click('#rr-global-area-generate');await page.waitForFunction(()=>!document.querySelector('#rr-world-play').disabled);assert.equal(calls,1)
  await page.click('#rr-world-play')
  await page.waitForURL(u=>u.searchParams.get('free')==='online'&&u.searchParams.get('stream')==='2'&&['0','1'].includes(u.searchParams.get('dem'))&&u.searchParams.get('prepared')==='1'&&u.searchParams.get('play')==='1'&&!!u.searchParams.get('global'))
  assert.equal(calls,1)

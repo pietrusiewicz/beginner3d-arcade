@@ -74,7 +74,7 @@ async function main(){
     assert.equal(tiles.length,0)
     await click('#tab-free');await click('#rr-open-online-area');await click('#rr-area-advanced summary')
     await p.fill('#rr-global-start',center.slice().reverse().join(', '))
-    await click('#rr-global-rolling-opt');await click('#rr-global-area-generate')
+    await click('#rr-global-rolling-opt');await p.selectOption('#rr-prepared-coverage','1');await click('#rr-global-area-generate')
     await p.waitForFunction(()=>!document.querySelector('#rr-global-area-drive').disabled)
     assert.equal(tiles.length,4)
     const start=Date.now()
