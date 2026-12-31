@@ -48,6 +48,16 @@ try:
             expect(page.locator("#rr-loading")).to_be_hidden()
             expect(page.locator(".rr-menu-preview")).to_be_visible()
             expect(page.locator("canvas")).to_have_count(0)
+            # Free Drive is now the primary home action; its map remains lazy and
+            # play requires explicit preparation. Timed races remain under Trasy.
+            page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
+            page.locator("#go").click()
+            expect(page.locator("#route-map-picker")).to_be_visible()
+            expect(page.locator("#rr-world-play")).to_be_disabled()
+            expect(page.locator("canvas")).to_have_count(0)
+            page.keyboard.press("Escape")
+            expect(page.locator("#route-map-picker")).to_be_hidden()
+            page.locator("#tab-routes").click()
             page.locator("#go").click()
             expect(page.locator("#rr-loading")).to_be_hidden(timeout=120000)
             expect(page.locator("canvas")).to_be_visible()
