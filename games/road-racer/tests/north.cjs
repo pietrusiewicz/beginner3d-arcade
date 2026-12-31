@@ -98,7 +98,7 @@ async function test(){
     console.log(result)
     assert.equal(result.state,'finish')
     assert.equal(result.s,info.lengthM)
-    assert(result.t>480&&result.t<550&&result.t===result.best)
+    assert(result.t>420&&result.t<440&&result.t===result.best)
     assert(result.maxDrift===0&&result.condition===100&&result.maxVisible<info.clusters*.2)
     assert(result.maxMapError<.01&&result.maxCameraX<.27)
     await capture('north-finish')

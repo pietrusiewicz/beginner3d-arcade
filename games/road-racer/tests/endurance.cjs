@@ -56,7 +56,7 @@ async function test(){
         p95:intervals[Math.floor(.95*frames)],max:intervals.at(-1),elapsed:performance.now()}
     })
     console.log(result)
-    assert(result.t>480&&result.t<550&&result.t===result.best&&result.condition===100&&!result.drift)
+    assert(result.t>420&&result.t<440&&result.t===result.best&&result.condition===100&&!result.drift)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }
