@@ -1,10 +1,12 @@
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
-const {pathToFileURL}=require('node:url')
+const {localGameServer}=require('./local-test-server.cjs')
 async function test(){
  const browser=await chromium.launch({...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:process.env.CI?{}:{channel:'chrome'}),args:['--enable-unsafe-swiftshader']})
+ const site=await localGameServer()
  try{
   const page=await browser.newPage({viewport:{width:1280,height:720}})
+  await site.restrict(page)
   await page.addInitScript(()=>localStorage.setItem('rr-assist','1'))
   // The smoke suite covers the complete countdown. Consume its remaining
   // simulation time before repeating the audio checks across route reloads.
@@ -12,7 +14,7 @@ async function test(){
   const errors=[];const requests=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>requests.push(r.url()))
-  const url=pathToFileURL(__dirname+'/../index.html').href
+  const url=site.url
   await page.goto(url+'?route=gizycko')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
   await page.evaluate(()=>localStorage.setItem('rr-01','101.25'))
@@ -87,8 +89,15 @@ async function test(){
   await page.click('#tab-routes');await page.selectOption('#route-select','gizycko')
   await page.waitForFunction(()=>typeof previous!=='undefined'&&route.id==='gizycko'&&previous==='menu')
   assert.equal(await page.evaluate(()=>best),expected)
-  await page.locator('#sound-volume').evaluate(el=>{el.value='24';el.dispatchEvent(new Event('input',{bubbles:true}))});await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+  // This is an application preference, so use the real same-origin server:
+  // file: localStorage is implementation-defined, not a persistence contract.
+  await page.click('#tab-settings');await page.locator('#sound-volume').fill('24')
+  assert.equal(await page.evaluate(()=>engine.volume),.24)
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rr-audio-v1')).volume),.24)
+  await page.reload();await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
   assert.equal(await page.locator('#sound-volume').inputValue(),'24')
+  assert.equal(await page.evaluate(()=>engine.volume),.24)
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('rr-audio-v1')).volume),.24)
   // Pause: cancel keeps the exact current run; confirmation rebuilds new route.
   await page.click('#go');await advanceGrid(page);await page.keyboard.down('w');await page.waitForFunction(()=>v>2);await page.keyboard.up('w')
   await page.keyboard.press('Escape')
@@ -112,8 +121,9 @@ async function test(){
   if(process.argv[2])await page.screenshot({path:process.argv[2]+'/mobile-racer-audio.png'})
   assert(await page.locator('#sound-indicator').isVisible())
   assert.deepEqual(errors,[])
-  assert(requests.every(u=>u.startsWith('file:')||u.startsWith('data:')))
+  assert(requests.every(u=>u.startsWith(site.origin+'/')||u.startsWith('data:')))
   const fallback=await browser.newPage()
+  await site.restrict(fallback)
   await fallback.addInitScript(()=>{Object.defineProperty(window,'AudioContext',{value:undefined});Object.defineProperty(window,'webkitAudioContext',{value:undefined})})
   await fallback.goto(url+'?route=gizycko')
   await fallback.click('#go');await advanceGrid(fallback);await fallback.keyboard.down('w')
@@ -121,6 +131,6 @@ async function test(){
   assert(await fallback.evaluate(()=>!engine.available&&state==='drive'))
   console.log(reports.map(({id,lengthM,ways,best,gears,maxDrift})=>({id,lengthM,ways,best,gears,maxDrift})))
   console.log('Routes, independent records, real audio signal, mute, pause, volume, fallback and offline OK')
- }finally{await browser.close()}
+ }finally{await browser.close();await site.close()}
 }
 test()
