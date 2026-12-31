@@ -21,7 +21,7 @@ function time(m){m=Math.floor(m);return String(Math.floor(m/60)).padStart(2,"0")
 function start(){trip=routes[$("route-choice").value];const t=transports[selected];state={wallet:trip.budget-t.cost,minutes:t.arrival,done:{map:false,museum:false,photo:false},paused:false,airport:null,airportChecked:false,airportMilestones:0,x:points[0].x+10,z:points[0].z-2};if(selected==="plane"){beginAirport("departure");return;}beginGround(selected);}
 $("depart").addEventListener("click",start);$("skip").addEventListener("click",arrive);
 let mapStream=null;
-function clearWorld(){mapStream?.dispose();mapStream=null;if(document.pointerLockElement)document.exitPointerLock();drag=null;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){player?.userData?.human?.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){m.map?.dispose();m.dispose();}});renderer.dispose();renderer.domElement.remove();renderer=null;}}
+function clearWorld(){mapStream?.dispose();mapStream=null;if(document.pointerLockElement)document.exitPointerLock();drag=null;if(frame)cancelAnimationFrame(frame);frame=0;if(renderer){if(player?.userData?.human){player.remove(player.userData.human.rig);player.userData.human.dispose();}scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();});renderer.dispose();renderer.domElement.remove();renderer=null;}}
 function runScene(k,title,text,actions){
  screen("play");hudSignature="";currentPoint=null;
  try{build();hud();last=performance.now();frame=requestAnimationFrame(loop);open(k,title,text,actions);}
