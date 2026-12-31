@@ -14,6 +14,12 @@ async function test(){
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>requested.push(new URL(r.url()).pathname))
   const ready=async()=>{await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})}
+  // The loader can close before tick() renders the first garage frame.
+  async function garage(target,url){
+   await target.waitForURL(url)
+   await target.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+   await target.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
+  }
   const files=()=>requested.map(x=>path.basename(x))
   const none=(...names)=>names.forEach(n=>assert(!files().includes(n),n+' unexpectedly requested'))
   const shot=async n=>{if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+n+'.png'})}
@@ -34,7 +40,7 @@ async function test(){
   await shot('lazy-custom-wegorzewo')
   await page.keyboard.press('Escape')
   requested.length=0
-  await page.click('#tab-free');await page.click('[data-free=goldap]');await page.waitForURL('**/*free=goldap');await ready()
+  await page.click('#tab-free');await page.click('[data-free=goldap]');await garage(page,'**/*free=goldap')
   assert(await page.evaluate(()=>freeGraph.city==='Gołdap'&&roam&&previous==='menu'))
   assert(files().includes('road-graph.js')&&files().includes('context-goldap.js'))
   none('weg-graph.js','context.js','context-dk63.js','context-wegorzewo.js','relief-data.js')
@@ -54,7 +60,7 @@ async function test(){
   await portable.goto(pathToFileURL(__dirname+'/../index.html').href)
   await portable.locator('#rr-loading').waitFor({state:'hidden'})
   assert(await portable.locator('.rr-menu-preview').isVisible())
-  await portable.click('#go');await portable.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+  await portable.click('#go');await garage(portable,'**/*route=gizycko')
   assert(await portable.evaluate(()=>route.id==='gizycko'&&previous==='menu'))
   console.log('Lazy initial menu, explicit map-area loading, Free Drive, recovery from missing asset, portable offline start OK')
  }finally{await browser.close();await site.close()}

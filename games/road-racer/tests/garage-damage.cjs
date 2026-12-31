@@ -15,7 +15,8 @@ async function test(){
       if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+name+'.png'})
     }
     await page.goto(pathToFileURL(__dirname+'/../index.html').href+'?route=gizycko')
-    await page.waitForFunction(()=>previous==='menu')
+    await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+    await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
     assert.equal(await page.locator('canvas').count(),1)
     assert(await page.isVisible('#mouse')&&await page.isVisible('#preview canvas'))
     await page.click('#mouse')
