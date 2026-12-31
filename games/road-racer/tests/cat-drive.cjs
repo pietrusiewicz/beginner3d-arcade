@@ -1,0 +1,61 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {localGameServer}=require('./local-test-server.cjs')
+async function run(){
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+ const site=await localGameServer()
+ try{
+  for(const mobile of [false,true]){
+   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},isMobile:mobile,hasTouch:mobile})
+   await site.restrict(page)
+   const errors=[],requested=[]
+   page.on('pageerror',e=>errors.push(e.message))
+   page.on('request',r=>requested.push(r.url()))
+   await page.goto(site.url);await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+   assert(!requested.some(u=>/cat-drive|three.min|free-city/.test(u)))
+   await page.click('#tab-free')
+   await page.locator('a[href*="cat=1"]').click()
+   await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+   await page.waitForFunction(()=>window.CatDrive?.snapshot().frames>4)
+   assert(!requested.some(u=>/game.js|engine-audio.js/.test(u)))
+   const touch=mobile?await page.context().newCDPSession(page):null
+   const down=async id=>{
+    if(!mobile)return page.keyboard.down(id)
+    const c=await page.locator('[data-cat-key='+id+']').boundingBox()
+    return touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:c.x+c.width/2,y:c.y+c.height/2}]})
+   }
+   const up=async id=>mobile?touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}):page.keyboard.up(id)
+   const snap=()=>page.evaluate(()=>CatDrive.snapshot())
+   const start=await snap()
+   assert(start.lots>0);assert(start.fur===256);assert(start.gates>0);assert(start.detailTriangles>0&&start.detailTriangles<2300);assert.equal(start.estate.maxX-start.estate.minX,190);assert(!(await page.evaluate(()=>CatDrive.canWalk(CatDrive.snapshot().estate.maxX+1,CatDrive.snapshot().z))));assert(start.camera[1]<1.4);assert(!await page.locator('#race-hud').isVisible())
+   const shot=async n=>{if(process.argv[2])await page.screenshot({path:process.argv[2]+'/'+n+'.png'})}
+   await shot(mobile?'cat-mobile':'cat-desktop')
+   await down('KeyW')
+   await page.waitForTimeout(1700)
+   const walk=await snap()
+   assert(Math.hypot(walk.x-start.x,walk.z-start.z)>.65,JSON.stringify({start,walk}))
+   await page.waitForFunction(()=>CatDrive.snapshot().legAngles.some(a=>Math.abs(a)>.03),null,{timeout:1500})
+   await up('KeyW')
+   await page.waitForTimeout(550)
+   const rest=await snap();assert(Math.abs(rest.speed)<.08)
+   await down('KeyA')
+   await page.waitForTimeout(450)
+   await up('KeyA')
+   const turned=await snap();assert(Math.abs(turned.yaw-rest.yaw)>.2)
+   await shot(mobile?'cat-mobile-turned':'cat-desktop-turned')
+   if(mobile)await page.tap('[data-cat-run]');else await down('ShiftLeft')
+   await down('KeyW');await page.waitForFunction(()=>Math.abs(CatDrive.snapshot().speed)>2.1,null,{timeout:2500});await up('KeyW')
+   if(mobile)await page.tap('[data-cat-run]');else await up('ShiftLeft')
+   const result=await page.evaluate(()=>({xp:localStorage.getItem('arcade-xp-v1'),storage:Object.keys(localStorage)}))
+   assert(!result.storage.some(k=>k.includes('record')||k.includes('best')))
+   await page.click('#cat-return');await page.locator('.rr-menu-stage #heading').waitFor()
+   await page.click('#tab-free');await page.click('[data-free=wegorzewo]');await page.locator('#rr-loading').waitFor({state:'hidden',timeout:120000})
+   await page.waitForFunction(()=>typeof previous!=='undefined')
+   assert(await page.evaluate(()=>typeof roam!=='undefined'&&roam!==null&&typeof CatDrive==='undefined'))
+   assert.deepEqual(errors,[])
+   console.log(mobile?'Mobile':'Desktop',JSON.stringify({start,walk,rest,turned}))
+   await page.close()
+  }
+ }finally{await browser.close();await site.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
