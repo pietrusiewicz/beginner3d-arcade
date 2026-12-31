@@ -11,6 +11,6 @@ The local machine-readable derived extract is `liepaja-map.js`, containing sourc
 
 Choose car, coach or plane, explore freely and optionally complete three activities in any order: information board, museum (8 €) and a simulated souvenir photo. Finish at the departure point before 17:00. No physical camera, accounts, API or music is used.
 
-WASD/arrows move relative to your camera. Drag the 3D view to look around, or click Mysz for optional pointer lock (Esc releases it); J/L turn and I/K tilt without a mouse. V or the mouse wheel changes from third person to first person. Visible camera buttons and directional controls work by touch. E interacts. Esc pauses. Retry resets the trip.
+WASD/arrows move relative to your camera. Click once in the 3D view or click Steruj myszą for mouse-look without holding a button (Esc releases it); drag remains a fallback, and J/L turn and I/K tilt without a mouse. V or the mouse wheel changes from third person to first person. Visible camera buttons and directional controls work by touch. E interacts. Esc pauses. Retry resets the trip.
 
 Open `index.html` in Chromium/Chrome; standalone game assets are in this folder and the MIT-licensed local Three.js dependency is reused from `../road-racer/vendor/`. At Arcade root, run `python3 -m http.server 8000`, then open `http://localhost:8000/games/holiday-trip/`. Targeted integration test: `python3 games/holiday-trip/test_game.py` (Python Playwright and installed Chromium or Google Chrome on Windows).
