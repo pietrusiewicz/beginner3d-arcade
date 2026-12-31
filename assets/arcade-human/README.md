@@ -1,6 +1,6 @@
 # Arcade Human: CC0 prototype
 
-An offline, standalone 3D character evaluation. Open `../../prototypes/cc0-human/index.html` with a browser, choose Front / 3/4 / Walk / Stop. No external runtime requests. Holiday Trip and Goal Atlas remain unchanged pending approval and mobile game performance testing. Goal Atlas uses Canvas2D, so this mesh is not directly drop-in; retain its existing visual adapter, use this asset's dimensions/appearance as a future shared configuration input.
+An offline, standalone 3D character evaluation. Open `../../prototypes/cc0-human/index.html` with a browser, choose Front / 3/4 / Walk / Stop. No external runtime requests. Holiday Trip uses the skinned mesh for the playable hero only. Goal Atlas and all other games remain unchanged. Goal Atlas uses Canvas2D, so this mesh is not directly drop-in; retain its existing visual adapter, use this asset's dimensions/appearance as a future shared configuration input.
 
 ## Provenance
 
@@ -15,4 +15,4 @@ In a separate scratch directory copy `build-human-clothed.py` and `get-clothing.
 
 ## Known limits
 
-Single generic neutral adult body and three modular clothing/hair texture groups. The prototype uses an existing 53-joint rig and distance-driven gait; face/hand geometry is genuine, but no facial animation, body morph sliders, customization UI, game integration or low-poly LOD yet. A single hero currently uses ~36.6k triangles and 4 MB JS asset; optimize and profile with actual city scene before wider NPC use. No claims of native Goal Atlas 3D support. Preserve existing camera/interaction/physics until deliberate integration.
+Single generic neutral adult body and three modular clothing/hair texture groups. The prototype uses an existing 53-joint rig and distance-driven gait; face/hand geometry is genuine, but no facial animation, full MakeHuman target library, or low-poly LOD yet. Holiday Trip provides four subtle original geometry/pivot controls for face, nose, body width and posture, with local settings persistence. A single hero currently uses ~36.6k triangles and 4 MB JS asset; optimize and profile with actual city scene before wider NPC use. No claims of native Goal Atlas 3D support. Preserve existing camera/interaction/physics until deliberate integration.
