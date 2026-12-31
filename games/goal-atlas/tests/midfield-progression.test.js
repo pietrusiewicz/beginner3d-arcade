@@ -37,3 +37,32 @@ for(const team of ["home","away"]){
   assert.match(idle.result,/lost|timeout/);assert.notEqual(idle.result,"advanced");
  });
 }
+
+const P=require("../penalty-model");
+for(const team of ["home","away"]){
+ test(team+" crossing the depth line outside the marked ring does not trigger a shot",()=>{
+  const start=M.progressionStart(acquire("wing",team));
+  const player={x:start.to.x,y:start.to.y===22?47:17};
+  const state={...start,player,ball:player};
+  const outside=M.progressionStep(state,{x:0,y:0},.016);
+  assert.equal(outside.result,null);
+  assert.equal(advance(outside).result,"advanced");
+ });
+ test(team+" switching flanks carries the attack into the matching shooting lane",()=>{
+  const start=M.progressionStart(acquire("cross",team));
+  const completed=advance(start,true);
+  assert.equal(completed.result,"advanced");
+  assert.notEqual(Math.sign(start.player.y-32),Math.sign(completed.player.y-32));
+  for(const scenario of ["wing","through","cross"]){
+   const initial=P.layoutFor({kind:"shot",id:"r1m1",scenario});
+   const switched=P.attackingLayout(initial,completed);
+   const other=P.attackingLayout(initial,{...completed,player:{...completed.player,y:64-completed.player.y}});
+   assert.equal(Math.sign(switched.origin.x),Math.sign(completed.player.y-32)*(team==="home"?1:-1));
+   for(const key of ["origin","incoming","receiver","defenderStart"]){
+    assert.equal(switched[key].x,-other[key].x);
+    assert.equal(switched[key].z,other[key].z);
+   }
+   assert.equal(P.attackingLayout(initial,start),initial);
+  }
+ });
+}

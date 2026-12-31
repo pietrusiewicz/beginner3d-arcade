@@ -75,7 +75,19 @@ const server=http.createServer((req,res)=>{
     if(scenario==="cross")assert(await page.locator("#pk-pitch").evaluate(c=>{const d=c.getContext("2d").getImageData(0,0,c.width,Math.floor(c.height*.2)).data;for(let i=0;i<d.length;i+=4)if(d[i]===219&&d[i+1]===245&&d[i+2]===206)return false;return true;}),"pitch marking projected into sky");
     await page.screenshot({path:"screenshots/chance-"+scenario+"-"+device+".png"});
     await page.click("#pk-start-action");await require("./build-up.cjs")(page,mobile);
-    if(!mobile&&scenario==="cross"){await page.waitForSelector('#penalties[data-scenario=cross][data-match-phase=receive]');await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}
+    if(!mobile&&scenario==="cross"){
+      await page.waitForSelector('#penalties[data-scenario=cross][data-match-phase=receive]');
+      await page.keyboard.down("ArrowRight");
+      await page.keyboard.down("Space");
+      await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=22);
+      assert.equal(await page.getAttribute("#penalties","data-match-phase"),"receive");
+      await page.screenshot({path:"screenshots/cross-aim-desktop.png"});
+      await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=63);
+      await page.keyboard.up("ArrowRight");
+      await page.keyboard.up("Space");
+      await page.waitForSelector("#penalties[data-match-phase=run]");
+      assert(parseInt(await page.textContent("#pk-percent"))>=63);
+    }
     else {await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=ready]');
     if(mobile&&scenario==="cross"){await page.tap("#pk-pass");await page.screenshot({path:"screenshots/pass-tpp-mobile.png"});}
     else if(mobile)await holdTouch("#pk-shoot");
