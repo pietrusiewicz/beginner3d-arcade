@@ -14,7 +14,7 @@ try:
     for label,viewport in [("desktop",{"width":1200,"height":800}),("mobile",{"width":390,"height":844})]:
       page=browser.new_page(viewport=viewport,has_touch=label=="mobile",is_mobile=label=="mobile");errors=[];bad=[]
       page.on("pageerror",lambda e: errors.append(str(e)));page.on("response",lambda r:bad.append(r.url) if r.status>=400 else None)
-      page.goto(base);page.locator("#depart").click();page.locator("#skip").click();page.get_by_role("button",name="Zwiedzam").click()
+      page.goto(base);page.locator("#depart").click();page.locator("#dialog").get_by_role("button",name="Pomiń podróż").click();page.get_by_role("button",name="Zwiedzam").click()
       world=page.locator("#world");expect(world.locator("canvas")).to_be_visible();page.wait_for_timeout(200)
       if label=="desktop":
         # One genuine click, then move mouse with no held buttons.
