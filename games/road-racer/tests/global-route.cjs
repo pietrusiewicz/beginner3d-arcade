@@ -67,6 +67,12 @@ async function test(){
    const before=routes+context
    await page.reload();await page.waitForFunction(()=>typeof previous!=='undefined'&&route.online,{}, {timeout:120000})
    assert.equal(routes+context,before)
+   // Current cached route can reopen the online map and reload with its scenery.
+   await page.click('#tab-routes');await page.click('#route-map-open')
+   await page.waitForFunction(()=>document.querySelector('#rr-global-tab').getAttribute('aria-pressed')==='true'&&!document.querySelector('#rr-global-drive')?.disabled)
+   assert(await page.isEnabled('#rr-global-drive'));assert.equal(routes+context,before)
+   await page.click('#rr-global-drive');await page.waitForFunction(()=>!document.querySelector('#route-map-picker')?.open&&typeof previous!=='undefined'&&route.online)
+   assert.equal(routes+context,before)
    await page.click('#go');await page.waitForFunction(()=>state==='drive')
    const xp=await page.textContent('#arcade-xp')
    const run=await page.evaluate(()=>{let i=0;while(i++<6000&&state==='drive'){keys.clear();keys.add('KeyW');step(.01)}keys.clear();draw();return {s,v,condition,state,lengthM}})
