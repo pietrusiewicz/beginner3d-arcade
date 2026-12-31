@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
         if(await page.locator("#start-career").isVisible())await page.click("#start-career");
         await page.click("#tab-hub");await page.click("#advance-fixture");await page.click("#tab-hub");await page.click("#play-highlight");
         await page.selectOption("#pk-speed","4");
-        await page.waitForSelector("#penalties[data-match-phase=waiting]");await page.tap("#pk-start-action");
+        await page.waitForSelector("#penalties[data-match-phase=waiting]");await page.tap("#pk-start-action");await require("./build-up.cjs")(page,true);
       }
       await page.waitForSelector("#penalties[data-match-phase=ready]");
       await page.waitForSelector('#pk-pitch[data-actor-detail="reduced"]');

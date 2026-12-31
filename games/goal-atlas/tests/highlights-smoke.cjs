@@ -34,8 +34,8 @@ const server=http.createServer((req,res)=>{
   await require("./visual-check.cjs")(page,mobile,"simple","through");
   const frozenScore=await page.textContent("#pk-score"),frozenCanvas=await page.locator("#pk-pitch").evaluate(c=>c.toDataURL());await page.waitForTimeout(3000);assert.equal(await page.textContent("#pk-score"),frozenScore);assert.equal(await page.locator("#pk-pitch").evaluate(c=>c.toDataURL()),frozenCanvas);await page.screenshot({path:"screenshots/chance-frozen-"+device+".png"});
   if(mobile)await page.tap("#pk-start-action");else {await page.mouse.click(400,400);assert.equal(await page.getAttribute("#penalties","data-match-phase"),"waiting");await page.click("#pk-start-action");}
-  await page.waitForSelector("#penalties[data-match-phase=receive]");
-  await page.screenshot({path:"screenshots/receiving-"+device+".png"});
+  await require("./build-up.cjs")(page,mobile);
+  await page.screenshot({path:"screenshots/build-up-"+device+".png"});
   await page.waitForSelector("#penalties[data-match-phase=ready][data-chance-kind=open]");assert.equal(await page.textContent("#pk-percent"),"0%");
   if(!mobile)assert(parseInt(await page.textContent("#pk-score"))<65);
   assert(await page.locator("#pk-pass").isVisible());assert.match(await page.locator("#pk-match-label").innerText(),/Through ball/i);
@@ -74,7 +74,7 @@ const server=http.createServer((req,res)=>{
     if(!mobile&&scenario==="wing")await require("./visual-check.cjs")(page,mobile,"tpp","wing-pass");
     if(scenario==="cross")assert(await page.locator("#pk-pitch").evaluate(c=>{const d=c.getContext("2d").getImageData(0,0,c.width,Math.floor(c.height*.2)).data;for(let i=0;i<d.length;i+=4)if(d[i]===219&&d[i+1]===245&&d[i+2]===206)return false;return true;}),"pitch marking projected into sky");
     await page.screenshot({path:"screenshots/chance-"+scenario+"-"+device+".png"});
-    await page.click("#pk-start-action");
+    await page.click("#pk-start-action");await require("./build-up.cjs")(page,mobile);
     if(!mobile&&scenario==="cross"){await page.waitForSelector('#penalties[data-scenario=cross][data-match-phase=receive]');await page.mouse.move(830,250);await page.mouse.down();await page.waitForFunction(()=>parseInt(document.querySelector("#pk-percent").textContent)>=60);await page.mouse.up();}
     else {await page.waitForSelector('#penalties[data-scenario='+scenario+'][data-match-phase=ready]');
     if(mobile&&scenario==="cross"){await page.tap("#pk-pass");await page.screenshot({path:"screenshots/pass-tpp-mobile.png"});}
@@ -96,7 +96,7 @@ const server=http.createServer((req,res)=>{
   await page.screenshot({path:"screenshots/career-result-"+device+".png",fullPage:true});
   if(!mobile){
     // Let a closing defender actually win the ball, then quit without credit.
-    await page.click("#tab-hub");await page.click("#advance-fixture");await page.click("#tab-hub");await page.click("#play-highlight");await page.selectOption("#pk-speed","4");await page.waitForSelector("#penalties[data-match-phase=waiting]");await page.keyboard.press("Enter");await page.waitForSelector("#penalties[data-chance-kind=open][data-match-phase=ready]");await page.waitForFunction(()=>document.querySelector("#pk-feedback").textContent==="Tackled",{timeout:12000});await page.screenshot({path:"screenshots/dribble-tackled.png"});await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);assert.equal(Object.keys((await read()).results).length,2);
+    await page.click("#tab-hub");await page.click("#advance-fixture");await page.click("#tab-hub");await page.click("#play-highlight");await page.selectOption("#pk-speed","4");await page.waitForSelector("#penalties[data-match-phase=waiting]");await page.keyboard.press("Enter");await require("./build-up.cjs")(page,false);await page.waitForSelector("#penalties[data-chance-kind=open][data-match-phase=ready]");await page.waitForFunction(()=>document.querySelector("#pk-feedback").textContent==="Tackled",{timeout:12000});await page.screenshot({path:"screenshots/dribble-tackled.png"});await page.click("#pk-leave");await page.waitForURL(/career\.html(?:#.*)?$/);assert.equal(Object.keys((await read()).results).length,2);
     // Use the canonical simulation model for test setup, then exercise the actual rare penalty screen.
     await page.evaluate(()=>{const C=CareerModel;let s=C.restore(JSON.parse(localStorage.getItem("virsliga-career-v1")));while(C.nextRound(s)){s=C.advance(s,C.nextRound(s).day);if(C.highlight(s)?.kind==="penalty")break;s=C.simulate(s);}localStorage.setItem("virsliga-career-v1",JSON.stringify(s));});
     await page.reload();await page.click("#tab-hub");await page.click("#play-highlight");await page.waitForSelector("#penalties[data-match-phase=waiting]");await page.click("#pk-start-action");await page.waitForSelector("#penalties[data-chance-kind=penalty][data-match-phase=ready]");assert(await page.locator("#pk-pass").isHidden());assert(await page.locator("#pk-pass-target").isHidden());

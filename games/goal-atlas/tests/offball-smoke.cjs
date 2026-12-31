@@ -19,6 +19,12 @@ for(const role of roles){await p.waitForSelector('#penalties[data-match-phase=wa
  if(role==='intercept'&&!mobile){await p.waitForSelector('#penalties[data-offball-result=missed]');}
  else {for(let i=0;i<36;i++){now=await data();if(now.offballNear==='true'||now.offballResult)break;const dx=Number(now.offballTargetX)-Number(now.offballX),dy=Number(now.offballTargetY)-Number(now.offballY);const k=Math.abs(dx)>=Math.abs(dy)?(dx>0?'KeyD':'KeyA'):(dy>0?'KeyS':'KeyW');await move(k,110);}now=await data();assert.notEqual(now.offballX+now.offballY,first.offballX+first.offballY);assert.equal(now.offballNear,'true',role+' near');await shot(role+'-reachable');if(mobile)await p.tap('#pk-tactical-action');else await p.keyboard.press('Space');await p.waitForSelector('#penalties[data-offball-result=won]');await shot(role+'-won');}
  const observed=await data();assert.equal(observed.offballResult,role==='intercept'&&!mobile?'missed':'won');
+
+ if(observed.offballResult==="missed"){
+  await p.waitForSelector('#penalties[data-match-phase=intro]');assert.notEqual((await data()).matchPhase,"ready");
+  console.log(label,role,"failed acquisition resumed match without shot");continue;
+ }
+ await require("./build-up.cjs")(p,mobile,false);
  await p.waitForSelector('#penalties[data-match-phase=ready]');const frames=await p.evaluate(()=>window.__tacticalFrames.sort((a,b)=>a-b));console.log(label,role,observed.offballResult,'frames',frames.length,'p50',frames[Math.floor(frames.length*.5)],'p95',frames[Math.floor(frames.length*.95)]);
  if(mobile)await p.tap('#pk-pass');else await p.keyboard.press('KeyQ');await p.waitForSelector('#penalties[data-match-phase=result]');console.log(label,role,'attack',await p.textContent('#pk-feedback'));await shot(role+'-attack');}
  await p.waitForSelector('#pk-final:not([hidden])');assert.match(await p.textContent('#pk-score'),/90'/);await shot('final');await p.click('#pk-back');await p.waitForURL(/career\.html/);const s=await p.evaluate(()=>JSON.parse(localStorage.getItem('virsliga-career-v1')));const events=Object.values(s.highlights)[0];assert.equal(events.length,3);assert.equal(s.pending,null);assert(events.every(e=>e.offBall));assert.equal(events.filter(e=>e.offBall==='won').length,mobile?3:2);assert.deepEqual(errors,[]);await p.reload();assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('virsliga-career-v1'))),s);console.log(label,'saved',JSON.stringify(events));await p.close();}
