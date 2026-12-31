@@ -66,7 +66,7 @@ async function test(){
    await page.locator('#arcade-header').waitFor({state:'visible'})
    await page.click('[data-arcade-back]');await page.waitForURL(url+'/')
    await page.goto(url+'/games/holiday-trip/');const ht=await verify('holiday-trip',false)
-   await page.click('#depart');await page.click('#skip');await page.locator('#play').waitFor({state:'visible'})
+   await page.click('#depart');await page.getByRole('button',{name:'Pomiń podróż',exact:true}).click();await page.locator('#play').waitFor({state:'visible'})
    const scene=await page.locator('#play').boundingBox()
    assert(Math.abs(scene.y-ht.bar.bottom)<1)
    await page.getByRole('button',{name:'Zwiedzam',exact:true}).click();await page.click('#camera-mode');await page.waitForFunction(()=>document.querySelector('#world').dataset.camera==='fpp');assert(await page.locator('#world canvas').isVisible())

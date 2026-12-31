@@ -8,7 +8,7 @@
    if(scripts.has(name))return scripts.get(name)
    const promise=new Promise((resolve,reject)=>{
     const el=document.createElement('script')
-    el.src=name+'?v=mazury1';el.async=false
+    el.src=name+(['../../assets/osm-scene-kit.js','houses.js','free-city.js'].includes(name)?'?v=windows1':'?v=mazury1');el.async=false
     el.onload=()=>resolve();el.onerror=()=>{el.remove();reject(new Error('Nie można wczytać '+name))}
     document.head.append(el)
    }).catch(error=>{scripts.delete(name);throw error})
