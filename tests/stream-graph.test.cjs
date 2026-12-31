@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm')
+const root=path.join(__dirname,'../games/road-racer'),ctx={console,URL,JSON,Date,Map,Set,Math,Number,Array}
+ctx.window=ctx;vm.createContext(ctx)
+for(const name of ['global-routes.js','global-areas.js','stream-graph.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx)
+const node=(id,x,y)=>[id,0,x,y],a=node(100,13.4,52.5),b=node(101,13.401,52.5),c=node(102,13.402,52.5),d=node(103,13.403,52.5)
+const way=(id,segments)=>({id,name:'Unit road',direction:0,segments})
+const area=(nodes,ways)=>({graph:{onlineArea:true,spawn:nodes.slice(0,2).map(n=>n[0]),nodes,ways},map:{blocks:[],road:[],pilot:[]}})
+const first=area([a,b],[way(10,[[100,101]])]),next=area([b,c,d],[way(10,[[101,102],[102,103]])])
+const merged=ctx.GlobalStreamGraph.merge(first,next);assert.equal(merged.added,2);assert.equal(merged.graph.nodes.length,4);assert.equal(merged.map.road.length,3);assert.equal(merged.graph.spawn[0],100)
+assert.throws(()=>ctx.GlobalStreamGraph.merge(first,area([node(200,13.401,52.5),c],[way(20,[[200,102]])])),/Brak wspólnej/)
+assert.throws(()=>ctx.GlobalStreamGraph.merge(first,area([node(101,13.41,52.5),c],[way(20,[[101,102]])])),/Niespójne/)
+assert.throws(()=>ctx.GlobalStreamGraph.merge(first,{...next,graph:{...next.graph,ways:[{...way(10,[[101,102]]),direction:1}]}}),/Jednokierunkowa/)
+const center=[13.4,52.5],p=(x,y)=>({lon:center[0]+x/(111195*Math.cos(center[1]*Math.PI/180)),lat:center[1]+y/111195}),w=(id,nodes,points,tags={})=>({type:'way',id,nodes,geometry:points.map(([x,y])=>p(x,y)),tags:{highway:'residential',...tags}})
+const elements=[w(1,[1,2,3],[[0,-175],[0,0],[0,175]]),w(2,[2,4],[[0,0],[175,0]]),w(3,[4,5,6,4],[[175,0],[185,10],[175,20],[175,0]],{junction:'roundabout',oneway:'yes'}),{type:'node',id:10,...p(20,20),tags:{place:'village',name:'Unit place'}},{type:'node',id:11,...p(20,25),tags:{traffic_sign:'PL:E-17a',name:'Unit place'}}]
+const r=ctx.GlobalAreas.build(elements,center);assert.equal(r.metadata.roundabouts.length,1);assert.equal(r.metadata.places[0].name,'Unit place');assert.equal(r.metadata.signs[0].traffic_sign,'PL:E-17a');assert(!r.graph.ways.some(w=>w.id===3))
+console.log('Stream: shared OSM ids only, disconnected and inconsistent rejection, one-way excluded, actual tag metadata retained PASS')
