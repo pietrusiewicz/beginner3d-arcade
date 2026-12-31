@@ -1,0 +1,17 @@
+"use strict";
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict"),path=require("node:path");
+const context={window:{}};vm.createContext(context);
+for(const name of ["liepaja-map.js","road-style.js"])vm.runInContext(fs.readFileSync(path.join(__dirname,name),"utf8"),context);
+const {HOLIDAY_OSM:map,HolidayRoadStyle:style}=context.window;
+assert.equal(map.roads.length,134);
+assert.equal(map.roads.filter(r=>style.style(r).tagged).length,99);
+const by=id=>map.roads.find(r=>r.id===id);
+assert.equal(style.style(by(41244163)).kind,"cobble");
+assert.equal(style.style(by(1182423488)).kind,"asphalt");
+assert.equal(style.style(by(675264311)).kind,"paving");
+assert.equal(style.style(by(289724027)).kind,"gravel");
+assert.equal(style.style(by(1182423488)).sidewalk.length,0);
+assert.deepEqual(Array.from(style.style(by(41244178)).sidewalk),[]);
+assert.equal(style.style(by(75120397)).paint,false);
+for(const r of map.roads)if(style.style(r).pedestrian)assert.equal(style.style(r).paint,false);
+console.log("PASS: 134 OSM ways unchanged, 99 tagged surfaces, actual paving types, separate sidewalks, one-way and pedestrian markings");
