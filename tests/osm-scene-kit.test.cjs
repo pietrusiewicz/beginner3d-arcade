@@ -15,3 +15,14 @@ test('mapped tags and provenance remain explicit; missing tags are stylized',()=
  const fallback=K.describeBuilding({footprint:rectangle,id:42,kind:'house',heightMeters:6.3,heightSource:'estimate'});assert.equal(fallback.height,6.3);assert.equal(fallback.heightSource,'estimate');assert.equal(fallback.roofSource,'stylized');assert.equal(fallback.floorsSource,'estimate');
  const irregular=K.describeBuilding({footprint:concave,id:7,heightMeters:10,roof:'hipped'});assert.equal(irregular.taggedRoof,'hipped');assert.equal(irregular.renderedRoofForm,'gabled');
 });
+test('window is a genuine bounded wall opening with recessed glass/reveals and a finite triangle budget',()=>{
+ const ring=rectangle.map(([x,z])=>new T.Vector2(x,z)),faces=[],budget={left:1},shape={levels:1,bays:3,mode:0,floor:0};
+ const count=kit.emitFacade(ring[0],ring[1],kit.facadeUV(1,3,0),0,3.2,0xdfc79e,shape,ring,budget,(...f)=>faces.push(f));
+ assert.equal(count,1);assert.equal(budget.left,0);assert(faces.length<32);
+ const rays=(x,y)=>{const ray=new T.Ray(new T.Vector3(x,y,-1),new T.Vector3(0,0,1));return faces.map(f=>{const [a,b,c]=f.slice(0,3).map(([v,h])=>new T.Vector3(v.x,h,v.y));return ray.intersectTriangle(a,b,c,false,new T.Vector3())}).filter(Boolean).map(p=>p.z).sort((a,b)=>a-b)};
+ const opening=rays(12*.46,3.2*.55);assert(opening.length&&opening[0]>.12&&opening[0]<=.321,'glass must be behind wall, not flat at exterior');
+ const masonry=rays(12*.1,3.2*.55);assert(masonry.length&&Math.abs(masonry[0])<1e-8,'adjacent facade stays on real footprint');
+ assert(faces.filter(f=>f[4]==='plain').some(f=>new Set(f.slice(0,3).map(v=>v[0].y)).size>1),'real reveal crosses wall depth');
+ const noBudget=[];assert.equal(kit.emitFacade(ring[0],ring[1],kit.facadeUV(1,3,0),0,3.2,0xdfc79e,shape,ring,budget,(...f)=>noBudget.push(f)),0);assert.equal(noBudget.length,2);
+ const reversed=geometry({id:12345,footprint:[...rectangle].reverse(),levels:3,heightMeters:11.2,roof:'flat'});assert(reversed.faces.some(f=>f[4]==='plain'&&f.slice(0,3).some(([p])=>p.x>0&&p.x<12&&p.y>0&&p.y<8)));
+});
