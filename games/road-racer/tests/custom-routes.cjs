@@ -26,7 +26,7 @@ async function test(){
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()))
   const url=site.url
   await page.goto(url+'?route=gizycko');await page.waitForFunction(()=>typeof previous!=='undefined'&&previous==='menu')
-  await page.click('#tab-routes');await page.click('#route-map-open');await page.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
+  await page.click('#tab-routes');await page.click('#route-map-open');await page.selectOption('#rr-area','goldap');await page.waitForFunction(()=>!document.querySelector('#rr-custom-start').disabled)
   assert(await page.locator('#rr-custom-panel').isVisible())
   assert(!await page.locator('#rr-custom-drive').isEnabled())
   async function clickNode(id){
