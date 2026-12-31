@@ -15,6 +15,7 @@
    scripts.set(name,promise);return promise
   },
   async graph(area){
+   if(area==='dk63'){await boot.script('dk63-graph.js');return DK63_GRAPH}
    if(area==='wegorzewo'){await boot.script('weg-graph.js');return WEG_GRAPH}
    if(area==='gizycko'){await boot.script('gizycko-graph.js');return GIZYCKO_GRAPH}
    if(area==='goldap'){await boot.script('road-graph.js');return RR_OSM_GRAPH}
@@ -50,7 +51,7 @@
   }
   show('Pobieranie wybranych danych…')
   await boot.script('vendor/three.min.js')
-  const free=params.get('free'),area=['wegorzewo','gizycko'].includes(params.get('area'))?params.get('area'):'goldap'
+  const free=params.get('free'),area=['wegorzewo','gizycko','dk63'].includes(params.get('area'))?params.get('area'):'goldap'
   if(free==='goldap'||free==='wegorzewo')await boot.graph(free)
   if(params.get('route')==='custom'){
    // A previous custom race may remain in the URL while entering Free Drive.
